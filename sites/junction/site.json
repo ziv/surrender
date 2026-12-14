@@ -649,6 +649,211 @@
     }
   ],
   "_surveyed": "Crossings, lane markings, painted kerbs and bollard corners were read off the city's 2023 orthophoto and Street View (July 2022). Positions are good to about a metre.",
+  "_surveyedFurniture": "Benches, bins, bicycle stands, the tourist direction signs and the shop names were read off Street View (2019 to 2022) from the positions listed under views; they are good to a metre or two, and shops change hands. Shop signs carry the shop's name in plain lettering and the sign's colours, not its logo. Everything else in the furniture comes from the city's layers and OpenStreetMap (see tools/furniture.py).",
+  "furniture": [
+    {
+      "kind": "bench",
+      "x": 51,
+      "y": -20.5,
+      "a": 100,
+      "_note": "Dizengoff 46, against the terrace wall"
+    },
+    {
+      "kind": "bench",
+      "x": -29,
+      "y": -57,
+      "a": 30,
+      "_note": "King George 53, in front of the shops"
+    },
+    {
+      "kind": "bench",
+      "x": -32.5,
+      "y": -62,
+      "a": 30
+    },
+    {
+      "kind": "bench",
+      "x": -19,
+      "y": -47,
+      "a": 30,
+      "_note": "King George 55"
+    },
+    {
+      "kind": "bin",
+      "x": -27,
+      "y": -59
+    },
+    {
+      "kind": "bin",
+      "x": 44,
+      "y": 81,
+      "_note": "King George 77"
+    },
+    {
+      "kind": "bin",
+      "x": -6,
+      "y": -3,
+      "_note": "Castro corner"
+    },
+    {
+      "kind": "bikeRack",
+      "x": -25,
+      "y": 42,
+      "a": 320,
+      "n": 8,
+      "_note": "Dizengoff 45, along Center block B"
+    },
+    {
+      "kind": "bikeRack",
+      "x": 96,
+      "y": -15.5,
+      "a": 100,
+      "n": 2,
+      "_note": "Dizengoff 37"
+    },
+    {
+      "kind": "bikeRack",
+      "x": 72,
+      "y": 112,
+      "a": 30,
+      "n": 3,
+      "_note": "King George 81"
+    },
+    {
+      "kind": "adPanel",
+      "x": 97.5,
+      "y": -14,
+      "a": 100,
+      "_note": "Dizengoff 37: poster stand on a post"
+    }
+  ],
+  "signs": [
+    {
+      "x": -3.5,
+      "y": 0.5,
+      "_note": "Castro corner: brown tourist direction signs",
+      "plates": [
+        {
+          "type": "tourist",
+          "heading": 290,
+          "text": "שוק הכרמל",
+          "en": "Carmel Market",
+          "arrow": "right"
+        },
+        {
+          "type": "tourist",
+          "heading": 290,
+          "text": "כיכר הבימה",
+          "en": "Habima Square",
+          "arrow": "right"
+        }
+      ]
+    }
+  ],
+  "shopSigns": [
+    {
+      "x": -12,
+      "y": -9,
+      "text": "CASTRO",
+      "fg": "#ffffff",
+      "bg": "#17181a",
+      "_note": "Center block A, the junction corner",
+      "y0": 3.3,
+      "h": 0.95,
+      "w": 5.5
+    },
+    {
+      "x": -17,
+      "y": 45,
+      "text": "סטימצקי",
+      "fg": "#ffffff",
+      "bg": "#3f8f3a",
+      "_note": "Center block B, the rounded shopfront"
+    },
+    {
+      "x": -28.8,
+      "y": -51,
+      "text": "המאפיה",
+      "fg": "#ffffff",
+      "bg": "#1b1c1e",
+      "_note": "King George 53"
+    },
+    {
+      "x": -31.2,
+      "y": -55,
+      "text": "Crème de la Crème",
+      "fg": "#ffffff",
+      "bg": "#1b1c1e"
+    },
+    {
+      "x": -33,
+      "y": -60,
+      "text": "CHANGE",
+      "fg": "#ffffff",
+      "bg": "#2456a6",
+      "_note": "the kiosk at King George 51a"
+    },
+    {
+      "x": -37,
+      "y": -66,
+      "text": "DONNA VICTORIA",
+      "fg": "#ffffff",
+      "bg": "#5b5d60",
+      "_note": "King George 51"
+    },
+    {
+      "x": -55,
+      "y": -103,
+      "text": "מרכז למשקפי שמש",
+      "fg": "#ffffff",
+      "bg": "#b3262a",
+      "_note": "King George 49"
+    },
+    {
+      "x": 14,
+      "y": -20,
+      "text": "אבו בנאפה",
+      "fg": "#e0b84a",
+      "bg": "#17181a",
+      "_note": "King George 52, under the glass face of the hotel"
+    },
+    {
+      "x": 44,
+      "y": 34,
+      "text": "SAMRA  סמרה",
+      "fg": "#ffffff",
+      "bg": "#a8282a",
+      "_note": "King George 56"
+    },
+    {
+      "x": 65,
+      "y": 77,
+      "text": "טבע שופס",
+      "fg": "#2f6b33",
+      "bg": "#e9e6dc",
+      "_note": "King George 62"
+    },
+    {
+      "x": 57,
+      "y": 112,
+      "text": "חומוס אבו דאבי",
+      "fg": "#ffffff",
+      "bg": "#26272a",
+      "_note": "King George 83"
+    },
+    {
+      "x": -29,
+      "y": 31,
+      "building": 565009999,
+      "text": "5.3",
+      "fg": "#17181a",
+      "bg": "#f2f2ee",
+      "y0": 5.5,
+      "h": 0.5,
+      "w": 0.9,
+      "_note": "headroom plate on the south bridge"
+    }
+  ],
   "levels": [
     {
       "_note": "Dizengoff Center is one structure on both sides of the street: one floor level for its blocks, bridges and towers, read on Dizengoff Street between the blocks.",

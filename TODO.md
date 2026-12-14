@@ -42,10 +42,30 @@ used as a texture or stored.
 
 ## Street
 
-- [ ] **Signs.** Traffic sign posts, street name signs and direction signs. A
-      round sign part already exists (`roundSign`) but is hardly used.
-- [ ] **Street furniture.** Bins, bicycle racks, bicycle-share stations, drinking
-      fountains, advertising columns, and more benches (there is one today).
+- [ ] **Signs.**
+  - [x] Street-name plates, no-entry and no-turn signs, bus-stop flags and
+        loading-zone signs, placed from OpenStreetMap and the city's layers
+        (`tools/furniture.py`), and the tourist direction signs at the junction.
+  - [ ] The city publishes no traffic-sign layer, so everything else (parking
+        signs, pedestrian-crossing signs, signs on the signal posts) has to be
+        read off Street View post by post. Only the junction corner is done.
+  - [ ] Street-name plates stand on their own posts; many real ones are fixed to
+        building corners or lamp posts.
+- [ ] **Street furniture.**
+  - [x] Hydrants, recycling bins, the notice board and scooter bays from the
+        city; bicycle stands from OpenStreetMap; benches, bins, stands and a
+        poster stand seen in Street View near the junction.
+  - [ ] Benches and bins are in no open layer. Only those seen from the survey
+        positions are in (4 benches, 3 bins); walk the rest of both streets.
+  - [ ] Drinking fountains: the city's layer has none inside the site.
+- [ ] **Shop signs.**
+  - [x] The shop's name on its sign band, from OpenStreetMap, with the sign's
+        colours where Street View showed them (11 shops). Lettering only: logos
+        are not reproduced.
+  - [ ] Most shops along both streets are not named in OpenStreetMap, and shops
+        change; the Street View names are from 2019 to 2022.
+  - [ ] Signs that are not flat on the wall: projecting signs, lettering on
+        glass, awning prints.
 - [ ] **Pavement details.** Painted cycle lanes, tactile paving at crossings,
       dropped kerbs, manhole covers and drain gratings.
 - [ ] **Overhead infrastructure.** Power and telecom cables between poles and
@@ -77,6 +97,7 @@ used as a texture or stored.
 
 1. ~~Hand specs for the buildings that face the two streets, and Dizengoff
    Center.~~ Done for the first 20 buildings and the Center's street faces.
-2. Signs and street furniture, which are small jobs.
+2. ~~Signs and street furniture, and names on the shop signs.~~ Done from the
+   open layers and for what was seen at the junction.
 3. Ground floors: real shopfronts, awnings and entrances.
 4. The rest, as needed.

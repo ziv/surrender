@@ -12,6 +12,8 @@ Sources, chosen per site in site.json:
     and buildings when "buildingSource" is "osm".
   - Tel Aviv municipality GIS (city/layer_*.json) when "buildingSource" is "city":
     surveyed building footprints with heights, trees, tree canopies, street lights.
+  - Signs, street furniture and shop names from both, plus what site.json lists as
+    surveyed by hand (see furniture.py).
 
 With "surface" in site.json the script also works out where the carriageway ends and the
 pavement begins (see surface.py) and writes the pavement polygons, so the viewer can
@@ -31,6 +33,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from surface import Surface, simplify_loop, fillet_loop, pavements  # noqa: E402
 from grade import Terrain, KerbIndex, grade_streets, floor_level  # noqa: E402
+from furniture import street_furniture  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -161,6 +164,7 @@ def main():
                         "id": e["id"],
                         "kind": kind,
                         "name": tags.get("name:en"),
+                        "he": tags.get("name"),
                         "oneway": tags.get("oneway") == "yes",
                         "roundabout": tags.get("junction") == "roundabout",
                         "pts": rounded(run),
@@ -552,6 +556,8 @@ def main():
                   terrain.meta["datum"], min(terrain.z), max(terrain.z), slope * 100, kink * 100))
         print("         foundations showing: median %.2f m, deepest %.2f m" % (drops[len(drops) // 2], drops[-1]))
 
+    extras = street_furniture(cfg, raw, project, roads, buildings, surface, city_dir, radius, half_width)
+
     scene = {
         "origin": cfg["origin"],
         "buildings": buildings,
@@ -570,12 +576,19 @@ def main():
         for t in trees:
             if 0 < surface.value(t["x"], t["y"]) < 3.5:
                 t["pit"] = True
+    scene.update(extras)
     if terrain is not None:
         scene["terrain"] = terrain.to_json()
     out = os.path.join(sdir, "scene.json")
     json.dump(scene, open(out, "w"), separators=(",", ":"), ensure_ascii=False)
     print("wrote %s: %d buildings, %d roads, %d areas, %d trees, %d lamps, %d signals, %d shelters" % (
         out, len(buildings), len(roads), len(areas), len(trees), len(lamps), len(signals), len(shelters)))
+    kinds = {}
+    for f in extras["furniture"]:
+        kinds[f["kind"]] = kinds.get(f["kind"], 0) + 1
+    print("street furniture: %s; %d sign posts, %d shop signs" % (
+        ", ".join("%d %s" % (n, k) for k, n in sorted(kinds.items())) or "none",
+        len(extras["signs"]), len(extras["shopSigns"])))
 
 
 if __name__ == "__main__":

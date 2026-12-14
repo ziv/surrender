@@ -599,6 +599,14 @@ function gapBelow(B, b, x, y) {
   return Math.max(0, (b.z || 0) - B.ground(x, y));
 }
 
+/** Where a shop's name goes on a building: the height range of its sign band and how far it stands off the wall. */
+export function shopSignBand(b, spec) {
+  if (spec && spec.style === 'bands') return { y0: 4.62, y1: 5.3, proud: 0.47 };
+  const s = { ...autoSpec(b, rng(b.id)), ...(spec || {}) };
+  const h = Math.min(s.floorH, 3.8);
+  return { y0: h - 0.76, y1: h - 0.19, proud: 0.2 };
+}
+
 export function buildBuilding(B, M, b, spec) {
   if (spec && spec.style === 'bands') return buildBanded(B, M, b, spec);
   if (spec && spec.style === 'tower') return buildTower(B, M, b, { ...spec, height: spec.height || b.height });

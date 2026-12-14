@@ -4,6 +4,7 @@ import { Batcher } from './util.js';
 import { createMaterials } from './materials.js';
 import { buildBuilding } from './building.js';
 import { buildGround } from './ground.js';
+import { buildFurniture } from './furniture.js';
 import { makeTerrain } from './terrain.js';
 import { exportGLTF, download } from './export.js';
 
@@ -157,6 +158,7 @@ async function start() {
     B.raise(b.z || 0);
     buildBuilding(B, M, b, spec);
   }
+  buildFurniture(B, M, data, specs);
   B.build(scene);
 
   // Export: every building, tree and light is its own named object in the file.

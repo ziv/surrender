@@ -19,6 +19,11 @@ Only things that belong to the city. There are no cars, people or anything else 
   their outline matches the photos instead of being a plain box.
 - **Street level:** carriageway, raised pavements with kerbstones, zebra crossings, lane
   markings, traffic signals, bollards, bus shelters.
+- **Signs and street furniture:** street-name plates at the corners, no-entry and
+  no-turn signs, bus-stop flags, benches, bins, bicycle stands, hydrants, recycling bins,
+  a notice board, painted bays for shared scooters.
+- **Shop signs** with the shop's name in plain lettering and the sign's colours. Logos are
+  not reproduced.
 - **Trees and street lights** at their registered positions, with crown sizes from the
   city's canopy survey.
 - **Terrain:** the ground is not flat. Streets climb along their length and stay level from
@@ -76,7 +81,7 @@ open data  ──►  tools/*.py  ──►  sites/<name>/scene.json  ──► 
    grid of ground heights, `terrain.json`.
 3. **`tools/build_scene.py`** projects everything to local metres around the site origin,
    works out where the carriageway ends and the pavement begins, grades the streets into
-   the terrain, places trees and lights, and writes `scene.json`.
+   the terrain, places trees, lights, signs and street furniture, and writes `scene.json`.
 4. **The viewer** (`src/`) generates all geometry from `scene.json` when the page loads.
    Nothing is modelled by hand in a 3D editor and there are no photo textures.
 5. **Looking and correcting.** Each street-level view sits at a Street View position. The
@@ -99,12 +104,12 @@ The first command is only needed when the terrain inputs change.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `src/` | The viewer: `building.js` (facades), `ground.js` (streets), `props.js` (trees, lights, signals), `terrain.js` (ground heights), `export.js` (glTF) |
+| `index.html`, `src/` | The viewer: `building.js` (facades), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `export.js` (glTF) |
 | `tools/terrain.py` | Ground heights from the city's open data |
-| `tools/build_scene.py` | Raw data to `scene.json`; uses `surface.py` (kerb lines) and `grade.py` (street grading, floor levels) |
+| `tools/build_scene.py` | Raw data to `scene.json`; uses `surface.py` (kerb lines), `grade.py` (street grading, floor levels) and `furniture.py` (signs, street furniture, shop names) |
 | `tools/serve.py` | Local web server that never lets the browser cache |
 | `tools/build_site.sh` | Assembles the folder that is published |
-| `sites/<name>/site.json` | Origin, radius, camera views, and what was surveyed by hand: junction kerb outline, crossings, lane markings |
+| `sites/<name>/site.json` | Origin, radius, camera views, and what was surveyed by hand: junction kerb outline, crossings, lane markings, benches, bins, shop names |
 | `sites/<name>/specs.json` | Per-building appearance, keyed by building id |
 | `sites/<name>/scenery.js` | Things only that place has |
 | `sites/<name>/scene.json`, `terrain.json` | Generated; committed so the page works without a build |
@@ -120,6 +125,9 @@ lines and no terrain.
 | Roads, crossings, signal positions | [OpenStreetMap](https://www.openstreetmap.org/) |
 | Building footprints, heights, floors, open ground floors | Tel Aviv-Yafo Municipality GIS, building survey |
 | Trees, tree canopies, street lights, bus shelters | Tel Aviv-Yafo Municipality GIS |
+| Hydrants, recycling bins, notice boards, scooter bays, bus stops, loading-zone signs | Tel Aviv-Yafo Municipality GIS |
+| Street names, one-way streets, turn restrictions, bicycle stands, shop names | [OpenStreetMap](https://www.openstreetmap.org/) |
+| Benches, bins, direction signs, shop sign colours | Observed in Google Street View; the city publishes no layer for them |
 | Kerbs, crossings and lane markings at the junction | Measured by hand on the municipality's 2023 aerial photo |
 | Ground heights | Municipality topographic map for the shape, building base elevations for the values |
 | Facade details | Observed in Google Street View and written down as specs |
