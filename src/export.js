@@ -6,7 +6,7 @@ import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
  *
  * The file uses the viewer's axes, which are also glTF's: metres, +Y up, +X east, -Z north.
  */
-export async function exportGLTF(batcher, site, binary) {
+export async function exportGLTF(batcher, site, binary, terrain = null) {
   // The viewer tiles its textures with a texture transform. Plain UVs are understood
   // everywhere, so the export bakes the tiling into the UVs and uses untransformed copies.
   const copies = new Map();
@@ -30,6 +30,10 @@ export async function exportGLTF(batcher, site, binary) {
     units: 'metres',
     axes: '+X east, +Y up, -Z north, measured from the origin',
   };
+  if (terrain && !terrain.flat) {
+    root.userData.groundAtOrigin = `Y = 0 is the ground at the origin, ${terrain.datum} m above sea level`;
+    root.userData.terrainSource = terrain.source;
+  }
   const result = await new GLTFExporter().parseAsync(root, { binary });
 
   root.traverse((o) => o.geometry && o.geometry.dispose());

@@ -9,22 +9,57 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
  * "trees/tree_012", "roads"), so the same geometry can be laid out as named objects for export.
  */
 export class Batcher {
-  constructor() {
+  /** `terrain` (see terrain.js) is the ground that objects are stood on; without it the site is flat. */
+  constructor(terrain = null) {
     this.items = [];
     this.current = { path: 'scene', info: null };
     this.infos = new Map();
+    this.terrain = terrain && !terrain.flat ? terrain : null;
+    this.place = null;
   }
 
-  /** Start a new object; `info` is kept with it (it becomes the node's "extras" in glTF). */
+  /**
+   * Start a new object; `info` is kept with it (it becomes the node's "extras" in glTF).
+   * Everything is authored as if the ground were flat at height 0. A new object stays that
+   * way until `stand`, `raise` or `drape` says how it meets the real ground.
+   */
   group(path, info = null) {
     this.current = { path, info };
+    this.place = null;
     if (info) this.infos.set(path, info);
   }
 
+  /** What follows is one rigid thing standing on the ground at map point (x, y). */
+  stand(x, y) {
+    this.place = this.terrain ? { lift: this.terrain.h(x, y) } : null;
+  }
+
+  /** What follows is one rigid thing whose own zero is `height` above the origin's ground. */
+  raise(height) {
+    this.place = this.terrain && height ? { lift: height } : null;
+  }
+
+  /**
+   * What follows lies on the ground and follows it. Pieces are cut up as finely as the ground
+   * needs to stay within `tolerance` metres of it (see terrain.js for the options).
+   */
+  drape(options = {}) {
+    this.place = this.terrain ? { drape: options } : null;
+  }
+
+  /** Height of the ground at a map point (0 on a flat site). */
+  ground(x, y) {
+    return this.terrain ? this.terrain.h(x, y) : 0;
+  }
+
   add(material, geometry) {
-    const g = geometry.index ? geometry.toNonIndexed() : geometry;
+    let g = geometry.index ? geometry.toNonIndexed() : geometry;
     for (const name of Object.keys(g.attributes)) {
       if (name !== 'position' && name !== 'normal' && name !== 'uv') g.deleteAttribute(name);
+    }
+    if (this.place) {
+      if (this.place.drape) g = this.terrain.drape(g, this.place.drape);
+      else g.translate(0, this.place.lift, 0);
     }
     this.items.push({ material, geometry: g, path: this.current.path });
   }

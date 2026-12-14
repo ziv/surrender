@@ -4,6 +4,7 @@ import { Batcher } from './util.js';
 import { createMaterials } from './materials.js';
 import { buildBuilding } from './building.js';
 import { buildGround } from './ground.js';
+import { makeTerrain } from './terrain.js';
 import { exportGLTF, download } from './export.js';
 
 // A site is a folder under sites/ holding its data, building specs, camera views
@@ -45,6 +46,7 @@ Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -19
 scene.add(sun);
 
 let views = {};
+let terrain = makeTerrain(null);
 
 /** Simple sky gradient used for reflections in the glass and for ambient light. */
 function skyEnvironment(renderer) {
@@ -76,16 +78,18 @@ function setView(key) {
   // Street-level views look up at the buildings, so the camera may sit below its target.
   controls.maxPolarAngle = v.orbit ? Math.PI / 2 - 0.02 : Math.PI - 0.05;
   if (v.orbit) {
+    // Heights in a view are above the ground at the point the camera looks at.
+    const lift = terrain.h(v.target[0], -v.target[2]);
     camera.fov = 50;
-    camera.position.set(...v.pos);
-    controls.target.set(...v.target);
+    camera.position.set(v.pos[0], v.pos[1] + lift, v.pos[2]);
+    controls.target.set(v.target[0], v.target[1] + lift, v.target[2]);
   } else {
     // x/y are local metres east/north of the origin; heading is degrees clockwise from north.
     const h = THREE.MathUtils.degToRad(v.heading);
     const p = THREE.MathUtils.degToRad(v.pitch);
     const dir = new THREE.Vector3(Math.sin(h) * Math.cos(p), Math.sin(p), -Math.cos(h) * Math.cos(p));
     camera.fov = 90; // matches the Street View screenshots
-    camera.position.set(v.x, EYE_HEIGHT, -v.y);
+    camera.position.set(v.x, terrain.h(v.x, v.y) + EYE_HEIGHT, -v.y);
     controls.target.copy(camera.position).addScaledVector(dir, 12);
   }
   camera.updateProjectionMatrix();
@@ -116,7 +120,8 @@ async function start() {
     loadJSON(`${SITE_DIR}/specs.json`),
   ]);
   const M = createMaterials();
-  const B = new Batcher();
+  terrain = makeTerrain(data.terrain);
+  const B = new Batcher(terrain);
 
   buildGround(B, M, data, site);
   if (site.scenery) {
@@ -130,7 +135,10 @@ async function start() {
     const info = { id: b.id, source: surveyed ? 'Tel Aviv building survey' : 'OpenStreetMap' };
     const label = (spec && spec.label) || b.name;
     if (label) info.label = label;
+    if (!terrain.flat) info.floorLevel = +((b.z || 0) + terrain.datum).toFixed(2);
     B.group(`buildings/building_${b.id}`, info);
+    // A building is level: it stands at its floor level and its foundation meets the ground.
+    B.raise(b.z || 0);
     buildBuilding(B, M, b, spec);
   }
   B.build(scene);
@@ -141,7 +149,7 @@ async function start() {
     status.textContent = 'Preparing the file…';
     await new Promise((r) => setTimeout(r, 30)); // let the message paint first
     try {
-      const out = await exportGLTF(B, site, binary);
+      const out = await exportGLTF(B, site, binary, terrain);
       const size = binary ? out.byteLength : out.length;
       download(out, `${SITE}.${binary ? 'glb' : 'gltf'}`, binary ? 'model/gltf-binary' : 'model/gltf+json');
       status.textContent = `Saved ${SITE}.${binary ? 'glb' : 'gltf'} (${(size / 1048576).toFixed(1)} MB)`;
@@ -152,11 +160,12 @@ async function start() {
   };
   document.getElementById('export-glb').addEventListener('click', () => run(true));
   document.getElementById('export-gltf').addEventListener('click', () => run(false));
-  // For scripts and the console: resolves to the file contents without saving anything.
   // For scripts and the console: export, jump to a named view, or look from any point.
   window.street3d = {
-    exportGLTF: (binary = true) => exportGLTF(B, site, binary),
+    exportGLTF: (binary = true) => exportGLTF(B, site, binary, terrain),
     setView,
+    /** Height of the ground at a point, in local metres east and north of the origin. */
+    ground: (x, y) => terrain.h(x, y),
     lookFrom(pos, target, fov = 50) {
       controls.maxPolarAngle = Math.PI - 0.05;
       camera.fov = fov;

@@ -2,10 +2,12 @@
   "name": "street-3d-study",
   "private": true,
   "version": "0.1.0",
-  "description": "3D street model built from OpenStreetMap footprints and hand-written facade specs",
+  "description": "3D street model built from open data (OpenStreetMap, Tel Aviv municipality GIS) and hand-written facade specs",
   "scripts": {
+    "terrain:junction": "python3 tools/terrain.py junction",
     "build:junction": "python3 tools/build_scene.py junction",
     "build:weizmann": "python3 tools/build_scene.py weizmann",
+    "build:site": "sh tools/build_site.sh _site",
     "start": "python3 tools/serve.py 5173"
   },
   "dependencies": {

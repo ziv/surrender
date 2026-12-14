@@ -40,6 +40,7 @@ export default function buildScenery(B, M, scene) {
   // The long red sign on the white wall of block A, facing the junction along Dizengoff.
   const a = scene.buildings.find((b) => b.id === BUILDING_A);
   if (a) {
+    B.raise(a.z || 0);
     let best = null;
     a.pts.forEach((p, i) => {
       const q = a.pts[(i + 1) % a.pts.length];
@@ -55,11 +56,13 @@ export default function buildScenery(B, M, scene) {
   }
 
   B.group('site_scenery/terrace');
+  B.stand(7, -33); // the pavement at the middle of its street side
   terrace(B, M);
 
   // Utility cabinets on the pavements at the east and south corners.
   B.group('site_scenery/cabinets');
-  cabinet(B, M, 29.2, -13.6, PAVE, 0.7, 0.35, 1.3);
-  cabinet(B, M, 35.0, 2.9, PAVE);
-  cabinet(B, M, 36.1, 2.6, PAVE, 0.7, 0.4, 1.1);
+  for (const [x, y, w, d, h] of [[29.2, -13.6, 0.7, 0.35, 1.3], [35.0, 2.9, 0.9, 0.4, 1.25], [36.1, 2.6, 0.7, 0.4, 1.1]]) {
+    B.stand(x, y);
+    cabinet(B, M, x, y, PAVE, w, d, h);
+  }
 }

@@ -67,6 +67,13 @@
       "heading": 40,
       "pitch": 20
     },
+    "dzeast": {
+      "label": "Up Dizengoff Street, to the east",
+      "x": 34,
+      "y": -7.5,
+      "heading": 107,
+      "pitch": 4
+    },
     "kg57north": {
       "label": "From King George 57, north",
       "x": -2.6,
@@ -606,5 +613,22 @@
       ]
     }
   ],
-  "_surveyed": "Crossings, lane markings, painted kerbs and bollard corners were read off the city's 2023 orthophoto and Street View (July 2022). Positions are good to about a metre."
+  "_surveyed": "Crossings, lane markings, painted kerbs and bollard corners were read off the city's 2023 orthophoto and Street View (July 2022). Positions are good to about a metre.",
+  "levels": [
+    {
+      "_note": "Dizengoff Center is one structure on both sides of the street: one floor level for its blocks, bridges and towers, read on Dizengoff Street between the blocks.",
+      "ids": [
+        35198843,
+        35199086,
+        565009998,
+        565009999,
+        36122,
+        36119
+      ],
+      "at": [
+        -14,
+        14
+      ]
+    }
+  ]
 }

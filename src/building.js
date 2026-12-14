@@ -234,13 +234,18 @@ function shopfront(B, M, f, s, wallMat, rand) {
 }
 
 /** Front door with a canopy and a step, at distance u along the facade. */
-function entrance(B, M, f, s, u) {
+function entrance(B, M, f, s, u, gap = 0) {
   const trim = M.solid(s.trim || darken(s.wall, 0.86));
   fbox(B, M.frame, f, u - 0.75, u + 0.75, 0.15, 2.45, 0, 0.05);
   fbox(B, M.storefront, f, u - 0.65, u + 0.65, 0.15, 2.35, 0, 0.07);
   fbox(B, M.frame, f, u - 0.03, u + 0.03, 0.15, 2.35, 0, 0.09);
   fbox(B, trim, f, u - 1.1, u + 1.1, 2.55, 2.67, 0, 1.0);
-  fbox(B, M.stone, f, u - 0.95, u + 0.95, 0, 0.3, 0, 0.75);
+  fbox(B, M.stone, f, u - 0.95, u + 0.95, -gap - (gap ? 0.2 : 0), 0.3, 0, 0.75);
+  // Steps down to the pavement where it lies below the floor.
+  const steps = Math.min(8, Math.ceil((gap - 0.05) / 0.17));
+  for (let k = 1; k <= steps; k++) {
+    fbox(B, M.stone, f, u - 0.95, u + 0.95, -gap - 0.2, 0.3 - k * 0.17, 0.75 + (k - 1) * 0.3, 0.75 + k * 0.3);
+  }
 }
 
 /** Where the front door goes on a facade, clear of any balcony stack; null if there is no room. */
@@ -296,12 +301,17 @@ function roofItems(B, M, b, s, frames, longest, wallMat, rand) {
   }
 }
 
-function hedge(B, M, s, longest, rand) {
+function hedge(B, M, b, s, longest, rand) {
   const { sides, offset: o, h } = s.hedge;
   for (const side of sides) {
     const f = longest[side];
     if (!f) continue;
-    fbox(B, M.stone, f, -o, f.L + o, 0, 0.55, o - 0.2, o + 0.2);
+    // The garden wall is level with the building; its foot goes down to the lowest pavement along it.
+    let foot = 0;
+    for (let u = -o; u <= f.L + o; u += 2) {
+      foot = Math.max(foot, gapBelow(B, b, f.a[0] + f.t[0] * u + f.n[0] * (o + 0.2), f.a[1] + f.t[1] * u + f.n[1] * (o + 0.2)));
+    }
+    fbox(B, M.stone, f, -o, f.L + o, -foot - (foot ? 0.2 : 0), 0.55, o - 0.2, o + 0.2);
     fbox(B, M.hedge, f, -o, f.L + o, 0.4, h, o - 1.3, o - 0.15);
     // Rounded clumps so the hedge line is not a straight box.
     for (let u = -o + 0.6; u < f.L + o - 0.4; u += 1.3 + rand() * 0.9) {
@@ -317,7 +327,11 @@ function hedge(B, M, s, longest, rand) {
       const z = o * (0.45 + rand() * 0.2);
       const x = f.a[0] + f.t[0] * u + f.n[0] * z;
       const y = f.a[1] + f.t[1] * u + f.n[1] * z;
+      // Garden trees grow from the ground itself, not from the building's floor level.
+      const place = B.place;
+      B.stand(x, y);
       tree(B, M, x, y, 5 + rand() * 3, 1.2 + rand() * 0.6, rand);
+      B.place = place;
     }
   }
 }
@@ -337,7 +351,7 @@ function buildBanded(B, M, b, s) {
   const wallMat = s.wallMaterial ? M[s.wallMaterial] : M.wall(s.wall, s.stain ?? 0.2);
   const frames = b.pts.map((p, i) => frameOf(p, b.pts[(i + 1) % b.pts.length]));
 
-  prism(B, wallMat, b.pts, base, top);
+  prism(B, wallMat, b.pts, base || -foundation(b), top);
   flat(B, M.roof, b.pts, top + 0.02);
   for (const f of frames) fbox(B, wallMat, f, 0, f.L, top, top + (s.parapet ?? 0.8), -0.25, 0);
 
@@ -385,7 +399,7 @@ function buildTower(B, M, b, s) {
   const frames = b.pts.map((p, i) => frameOf(p, b.pts[(i + 1) % b.pts.length]));
   const core = offsetPolygon(b.pts, -0.8);
 
-  prism(B, body, core, base, top);
+  prism(B, body, core, base || -foundation(b), top);
   prism(B, trim, b.pts, top, top + 1.2);
   flat(B, M.roof, b.pts, top + 1.22);
   if (s.crown) {
@@ -404,6 +418,16 @@ function buildTower(B, M, b, s) {
       if ((i + level) % 2 === 0) fbox(B, trim, f, 0, f.L, y + 0.08, y + 1.05, 0.1, 0.25);
     });
   }
+}
+
+/** How far below its floor a building's walls go on, to meet ground that falls away from it. */
+function foundation(b) {
+  return b.drop ? b.drop + 0.3 : 0;
+}
+
+/** Depth of the ground below a building's floor at a map point (0 where the ground is at or above it). */
+function gapBelow(B, b, x, y) {
+  return Math.max(0, (b.z || 0) - B.ground(x, y));
 }
 
 export function buildBuilding(B, M, b, spec) {
@@ -425,18 +449,20 @@ export function buildBuilding(B, M, b, spec) {
   if (s.ground.type === 'pilotis') {
     // Open ground floor: a recessed, shaded core with columns along the perimeter.
     const inset = Math.min(s.ground.inset, Math.sqrt(polygonArea(b.pts)) * 0.12);
-    prism(B, M.wall(darken(s.wall, 0.62), s.stain), offsetPolygon(b.pts, -inset), 0, base);
+    prism(B, M.wall(darken(s.wall, 0.62), s.stain), offsetPolygon(b.pts, -inset), -foundation(b), base);
     for (const f of frames) {
       if (f.L < 1.5) continue;
       const n = Math.max(2, Math.round(f.L / 4.2) + 1);
       for (let k = 0; k < n; k++) {
         const u = 0.25 + (k * (f.L - 0.5)) / (n - 1);
-        fbox(B, M.column, f, u - 0.2, u + 0.2, 0, base, -0.5, -0.1);
+        fbox(B, M.column, f, u - 0.2, u + 0.2, -foundation(b), base, -0.5, -0.1);
       }
     }
   }
 
   prism(B, wallMat, b.pts, base, top);
+  // Where the ground falls away, the wall carries on down as a darker foundation.
+  if (base === 0 && b.drop) prism(B, M.wall(darken(s.wall, 0.78), s.stain), b.pts, -foundation(b), 0);
   const coping = M.solid(darken(s.wall, 0.9));
   for (const f of frames) {
     fbox(B, wallMat, f, 0, f.L, top, top + s.parapet, -0.2, 0);
@@ -490,10 +516,13 @@ export function buildBuilding(B, M, b, spec) {
       const behindDoor = doorU !== null && Math.abs(el.u - doorU) < 1.2 + el.w / 2;
       windowColumn(B, M, f, s, behindDoor ? { ...el, behindDoor } : el, rand, firstFloor);
     }
-    if (doorU !== null) entrance(B, M, f, s, doorU);
+    if (doorU !== null) {
+      const at = [f.a[0] + f.t[0] * doorU + f.n[0] * 0.9, f.a[1] + f.t[1] * doorU + f.n[1] * 0.9];
+      entrance(B, M, f, s, doorU, gapBelow(B, b, at[0], at[1]));
+    }
     if (shop) shopfront(B, M, f, s, wallMat, rand);
   });
 
   roofItems(B, M, b, s, frames, longest, wallMat, rand);
-  if (s.hedge) hedge(B, M, s, longest, rand);
+  if (s.hedge) hedge(B, M, b, s, longest, rand);
 }

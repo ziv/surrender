@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { flat, ribbon, rng } from './util.js';
+import { flat, ribbon, rng, centroid } from './util.js';
 import { treeOfKind, lampPost, trafficLight, shelter, bench, bollard } from './props.js';
 
 const EXTENT = 300;
@@ -169,7 +169,7 @@ function kerb(out, ring, rim, painted) {
     const k = KERB_WIDTH / cos / bl;
     return [p[0] + bx * k, p[1] + by * k];
   });
-  const top = PAVE + 0.012;
+  const top = PAVE + 0.02;
   const piece = (target, a, b, ia, ib) => {
     // Top face.
     target.push(a[0], top, -a[1], b[0], top, -b[1], ib[0], top, -ib[1]);
@@ -221,44 +221,53 @@ function raisedGround(B, M, scene, site) {
   const rim = (site.radius || 175) + 58;
 
   B.group('ground/asphalt');
-  flat(B, M.asphaltFlat, rect, 0);
+  if (B.terrain) B.add(M.asphaltFlat, B.terrain.mesh());
+  else flat(B, M.asphaltFlat, rect, 0);
 
+  // The top of the pavement only: its edge towards the road is the kerbstone's face.
   B.group('ground/pavements');
+  B.drape({ tolerance: 0.015, shortest: 1.5 }); // large and 15 cm clear of the road, so it can be coarser
   const stones = { plain: [], red: [], white: [] };
   for (const p of scene.pavements) {
     const shape = new THREE.Shape((p.outer || rect).map(v2));
     for (const h of p.holes) shape.holes.push(new THREE.Path(h.map(v2)));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: PAVE, bevelEnabled: false });
+    const g = new THREE.ShapeGeometry(shape);
     g.rotateX(-Math.PI / 2);
+    g.translate(0, PAVE, 0);
     B.add(M.pavers, g);
     // Rings are counter-clockwise: a block has the road outside it (on the right), a hole has it inside.
     if (p.outer) kerb(stones, p.outer, rim, surface.paintedKerb);
     for (const h of p.holes) kerb(stones, [...h].reverse(), rim, surface.paintedKerb);
   }
   B.group('ground/kerbs');
+  B.drape();
   addTriangles(B, M.curb, stones.plain);
   addTriangles(B, M.curbRed, stones.red);
   addTriangles(B, M.signWhite, stones.white);
 
   B.group('ground/green');
+  B.drape();
   for (const area of scene.areas) {
     const green = area.kind === 'grass' || area.kind === 'garden';
-    flat(B, green ? M.grass : M.path, area.pts, PAVE + (green ? 0.02 : 0.024));
+    flat(B, green ? M.grass : M.path, area.pts, PAVE + (green ? 0.03 : 0.034));
   }
 
   B.group('roads/paths');
+  B.drape();
   const zone = surface.core && surface.core.zone;
   for (const road of scene.roads) {
     if (road.kind === 'cycleway') {
       // Mapped cycle tracks stop short of the hand-drawn junction, where they are not marked on the ground.
       for (const run of outsideCircle(road.pts, zone && [zone[0], zone[1], zone[3] + 2])) ribbon(B, M.cycle, run, 1.8, 0.015);
-    } else if (road.kind === 'footway' || road.kind === 'path' || road.kind === 'pedestrian') ribbon(B, M.path, road.pts, 2.2, PAVE + 0.02);
+    } else if (road.kind === 'footway' || road.kind === 'path' || road.kind === 'pedestrian') ribbon(B, M.path, road.pts, 2.2, PAVE + 0.03);
   }
 
   B.group('roads/markings');
+  B.drape();
   for (const m of [...(scene.markings || []), ...(site.markings || [])]) marking(B, M, m);
 
   B.group('roads/crossings');
+  B.drape();
   for (const road of scene.roads) if (road.kind === 'crossing') crossingStripes(B, M, road.pts, 3.2, MARK_Y);
   const crossings = site.crossings || [];
   const centre = (surface.core && surface.core.zone) || [0, 0];
@@ -310,7 +319,10 @@ function raisedGround(B, M, scene, site) {
         const t = unit(a, b);
         for (let s = carry; s < len; s += 1.8) {
           const q = [a[0] + t[0] * s - t[1] * 0.5, a[1] + t[1] * s + t[0] * 0.5];
-          if (inCircles(q, surface.bollards) && !onCrossing(q)) bollard(B, M, q[0], q[1], PAVE);
+          if (inCircles(q, surface.bollards) && !onCrossing(q)) {
+            B.stand(q[0], q[1]);
+            bollard(B, M, q[0], q[1], PAVE);
+          }
         }
         carry = (carry - len) % 1.8;
         if (carry < 0) carry += 1.8;
@@ -323,6 +335,7 @@ function raisedGround(B, M, scene, site) {
 /** Sites without kerb lines: one paved plane with road strips laid on it. */
 function flatGround(B, M, scene, site) {
   B.group('ground');
+  B.drape();
   flat(B, M.paving, [[-EXTENT, -EXTENT], [EXTENT, -EXTENT], [EXTENT, EXTENT], [-EXTENT, EXTENT]], 0);
 
   for (const area of scene.areas) {
@@ -331,6 +344,7 @@ function flatGround(B, M, scene, site) {
   }
 
   B.group('roads');
+  B.drape();
   scene.roads.forEach((road, i) => {
     if (road.kind === 'crossing') {
       crossingStripes(B, M, road.pts, 3.2, 0.09);
@@ -364,28 +378,35 @@ export function buildGround(B, M, scene, site) {
     B.group(`trees/tree_${id(i)}`, { kind: t.kind, source: t.src === 'city' ? 'city tree register' : 'canopy survey' });
     if (t.pit) {
       const h = 0.65;
-      flat(B, M.soil, [[t.x - h, t.y - h], [t.x + h, t.y - h], [t.x + h, t.y + h], [t.x - h, t.y + h]], ground + 0.014);
+      B.drape();
+      flat(B, M.soil, [[t.x - h, t.y - h], [t.x + h, t.y - h], [t.x + h, t.y + h], [t.x - h, t.y + h]], ground + 0.03);
     }
+    B.stand(t.x, t.y);
     treeOfKind(B, M, t.x, t.y, t.kind, rand, t.r);
   });
   (scene.lamps || []).forEach((l, i) => {
     B.group(`street_lights/light_${id(i)}`);
+    B.stand(l.x, l.y);
     lampPost(B, M, l.x, l.y, l.heads, l.utility);
   });
   (scene.signals || []).forEach(([x, y], i) => {
     B.group(`traffic_signals/signal_${id(i)}`);
+    B.stand(x, y);
     trafficLight(B, M, x, y, { ground });
   });
   crossingSignals.forEach((s, i) => {
     B.group(`traffic_signals/signal_${id((scene.signals || []).length + i)}`);
+    B.stand(s.x, s.y);
     trafficLight(B, M, s.x, s.y, { ground, dir: s.dir, arm: s.arm, armDir: s.armDir });
   });
   (scene.benches || []).forEach(([x, y], i) => {
     B.group(`benches/bench_${id(i)}`);
+    B.stand(x, y);
     bench(B, M, x, y, ground);
   });
   (scene.shelters || []).forEach((sh, i) => {
     B.group(`bus_shelters/shelter_${id(i)}`);
+    B.stand(...centroid(sh.pts));
     shelter(B, M, sh.pts, ground);
   });
 }

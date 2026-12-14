@@ -16,6 +16,11 @@ Sources, chosen per site in site.json:
 With "surface" in site.json the script also works out where the carriageway ends and the
 pavement begins (see surface.py) and writes the pavement polygons, so the viewer can
 raise the pavements above the asphalt.
+
+With a terrain.json next to site.json (made by terrain.py) the ground is not flat: the
+streets are graded into it (see grade.py), the result is written as the scene's "terrain",
+and every building gets the level of its ground floor ("z") and the depth of foundation
+that shows where the ground falls away from it ("drop").
 """
 import json
 import math
@@ -25,6 +30,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from surface import Surface, simplify_loop, fillet_loop, pavements  # noqa: E402
+from grade import Terrain, KerbIndex, grade_streets, floor_level  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -510,6 +516,42 @@ def main():
                     continue
                 trees.append({"x": round(p[0], 1), "y": round(p[1], 1), "kind": "ficus" if street else "generic", "src": "canopy", "r": round(r, 1)})
 
+    # ---------- terrain ----------
+    terrain = None
+    terrain_path = os.path.join(sdir, "terrain.json")
+    if os.path.exists(terrain_path):
+        terrain = Terrain(json.load(open(terrain_path, encoding="utf-8")))
+        if pavement_polys is not None:
+            grade_streets(terrain, surface)
+            terrain.blur(5.0)
+        # The origin stays at height zero, so the datum moves with whatever grading did there.
+        shift = terrain.height(0, 0)
+        terrain.z = [v - shift for v in terrain.z]
+        terrain.meta["datum"] = round(terrain.meta["datum"] + shift, 2)
+        by_id = {b["id"]: b for b in buildings}
+        kerbs = None
+        if pavement_polys is not None:
+            rings = [r for p in pavement_polys for r in ([p["outer"]] if p["outer"] else []) + p["holes"]]
+            kerbs = KerbIndex(rings, rim=radius + 58)
+        for b in buildings:
+            floor, drop = floor_level(terrain, kerbs, b["pts"])
+            b["z"], b["drop"] = round(floor, 2), round(drop, 2)
+        # Buildings that are one structure share one floor level, read at a point on the street.
+        for group in cfg.get("levels", []):
+            floor = terrain.height(*group["at"]) + group.get("lift", 0)
+            for bid in group["ids"]:
+                b = by_id.get(bid)
+                if b is None:
+                    continue
+                lowest = min(terrain.height(x, y) for x, y in b["pts"])
+                b["z"], b["drop"] = round(floor, 2), round(max(0.0, floor - lowest), 2)
+        slope, kink = terrain.roughness()
+        drops = sorted(b["drop"] for b in buildings)
+        print("terrain: origin %.1f m above sea level, ground %.1f to %.1f m around it, steepest %.1f%%, "
+              "largest change of slope between cells %.2f%%" % (
+                  terrain.meta["datum"], min(terrain.z), max(terrain.z), slope * 100, kink * 100))
+        print("         foundations showing: median %.2f m, deepest %.2f m" % (drops[len(drops) // 2], drops[-1]))
+
     scene = {
         "origin": cfg["origin"],
         "buildings": buildings,
@@ -528,6 +570,8 @@ def main():
         for t in trees:
             if 0 < surface.value(t["x"], t["y"]) < 3.5:
                 t["pit"] = True
+    if terrain is not None:
+        scene["terrain"] = terrain.to_json()
     out = os.path.join(sdir, "scene.json")
     json.dump(scene, open(out, "w"), separators=(",", ":"), ensure_ascii=False)
     print("wrote %s: %d buildings, %d roads, %d areas, %d trees, %d lamps, %d signals, %d shelters" % (
