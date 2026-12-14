@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "description": "3D street model built from open data (OpenStreetMap, Tel Aviv municipality GIS) and hand-written facade specs",
+  "license": "MIT",
   "scripts": {
     "terrain:junction": "python3 tools/terrain.py junction",
     "build:junction": "python3 tools/build_scene.py junction",
