@@ -71,6 +71,26 @@ function autoSpec(b, rand) {
   };
 }
 
+/**
+ * Balcony stacks a hand spec puts on this facade. `from` and `to` are fractions of the
+ * facade's length, counted from left to right as seen from the street.
+ */
+function placedBalconies(s, f) {
+  return (s.balconies || [])
+    .filter((r) => inHeadings(f, r.headings) && f.L >= (r.minL ?? 5) && f.L <= (r.maxL ?? Infinity))
+    .map((r) => ({
+      type: 'balcony',
+      u0: f.L * (r.from ?? 0.1),
+      u1: f.L * (r.to ?? 0.9),
+      depth: r.depth ?? 1.0,
+      styles: Array.isArray(r.style) ? r.style : Array(s.floors).fill(r.style || 'open'),
+      rail: !!r.rail,
+      parapet: r.parapet,
+      round: r.round,
+      fromFloor: r.fromFloor,
+    }));
+}
+
 /** Regular windows, with a balcony stack on some of the longer facades. */
 function autoFacade(f, s, rand) {
   if (f.L < 3) return [];
@@ -79,6 +99,17 @@ function autoFacade(f, s, rand) {
   const els = [];
   let skipFrom = -1;
   let skipTo = -1;
+  if (s.balconies) {
+    // A hand spec says where the balconies are; nothing is left to chance.
+    const placed = placedBalconies(s, f);
+    els.push(...placed);
+    for (let i = 0; i < n; i++) {
+      const u = ((i + 0.5) * f.L) / n;
+      if (placed.some((el) => u > el.u0 - 0.8 && u < el.u1 + 0.8)) continue;
+      els.push({ type: 'window', u, w: a.w || 1.1, h: a.h || 1.2, sill: a.sill, ac: rand() < (a.acP ?? 0.3) });
+    }
+    return els;
+  }
   if (!a.noBalcony && f.L > 9 && rand() < 0.55) {
     const w = Math.min(7, Math.max(3.5, f.L * 0.38));
     const u0 = (f.L - w) * (0.3 + rand() * 0.4);
@@ -147,59 +178,125 @@ function windowColumn(B, M, f, s, el, rand, firstFloor) {
   }
 }
 
-function railing(B, M, f, u0, u1, y, d) {
-  fbox(B, M.rail, f, u0, u1, y + 1.0, y + 1.05, d - 0.05, d);
-  fbox(B, M.rail, f, u0, u1, y + 0.12, y + 0.16, d - 0.05, d);
-  fbox(B, M.rail, f, u0, u0 + 0.04, y + 1.0, y + 1.05, 0, d);
-  fbox(B, M.rail, f, u1 - 0.04, u1, y + 1.0, y + 1.05, 0, d);
-  for (let u = u0 + 0.02; u <= u1; u += 0.28) {
+/**
+ * Quarter of a ring standing on a facade, for rounded balcony corners: centred at (uc, zc)
+ * in the facade frame, between radii r0 and r1, from height y0 to y1. `start` picks the
+ * left-hand corner (as seen from the street), otherwise the right-hand one.
+ */
+function arc(B, material, f, uc, zc, r0, r1, y0, y1, start) {
+  if (r1 <= 0.01 || y1 <= y0) return;
+  const a0 = start ? Math.PI : -Math.PI / 2;
+  const a1 = start ? Math.PI * 1.5 : 0;
+  const shape = new THREE.Shape();
+  if (r0 > 0.01) {
+    shape.absarc(0, 0, r1, a0, a1, false);
+    shape.absarc(0, 0, r0, a1, a0, true);
+  } else {
+    shape.moveTo(0, 0);
+    shape.absarc(0, 0, r1, a0, a1, false);
+  }
+  shape.closePath();
+  const g = new THREE.ExtrudeGeometry(shape, { depth: y1 - y0, bevelEnabled: false, curveSegments: 8 });
+  g.rotateX(-Math.PI / 2); // the shape's plane becomes the floor plan, its depth the height
+  g.translate(uc, y0, zc);
+  fgeom(B, material, f, g);
+}
+
+/** The outline of a balcony: a rectangle u0..u1 by 0..d whose front corners may be rounded. */
+function balconyPlan(el, f) {
+  const u0 = Math.max(el.u0, 0.05);
+  const u1 = Math.min(el.u1, f.L - 0.05);
+  const d = el.depth;
+  const r = el.round ? Math.min(d, (u1 - u0) / 2) : 0;
+  const start = r > 0 && (el.round === 'start' || el.round === 'both');
+  const end = r > 0 && (el.round === 'end' || el.round === 'both');
+  return { u0, u1, d, r, start, end, s0: start ? u0 + r : u0, s1: end ? u1 - r : u1, zc: d - r };
+}
+
+/** A strip that follows the front and sides of a balcony, `inset` back from its edge and `t` thick. */
+function balconyEdge(B, material, f, p, y0, y1, inset, t) {
+  const { u0, u1, d, r, start, end, s0, s1, zc } = p;
+  fbox(B, material, f, start ? s0 : u0 + inset, end ? s1 : u1 - inset, y0, y1, d - inset - t, d - inset);
+  for (const [round, u, uc] of [[start, u0, s0], [end, u1, s1]]) {
+    const left = u === u0;
+    const zTop = round ? zc : d - inset - t;
+    if (left) fbox(B, material, f, u + inset, u + inset + t, y0, y1, 0, zTop);
+    else fbox(B, material, f, u - inset - t, u - inset, y0, y1, 0, zTop);
+    if (round) arc(B, material, f, uc, zc, r - inset - t, r - inset, y0, y1, left);
+  }
+}
+
+/** A slab with the balcony's outline, grown by `grow` on its open sides. */
+function balconySlab(B, material, f, p, y0, y1, grow) {
+  const { u0, u1, d, r, start, end, s0, s1, zc } = p;
+  fbox(B, material, f, start ? s0 : u0 - grow, end ? s1 : u1 + grow, y0, y1, 0, d + grow);
+  if (start) {
+    fbox(B, material, f, u0 - grow, s0, y0, y1, 0, zc);
+    arc(B, material, f, s0, zc, 0, r + grow, y0, y1, true);
+  }
+  if (end) {
+    fbox(B, material, f, s1, u1 + grow, y0, y1, 0, zc);
+    arc(B, material, f, s1, zc, 0, r + grow, y0, y1, false);
+  }
+}
+
+function railing(B, M, f, p, y) {
+  const { d, r, start, end, s0, s1, zc } = p;
+  balconyEdge(B, M.rail, f, p, y + 1.0, y + 1.05, 0, 0.05);
+  balconyEdge(B, M.rail, f, p, y + 0.12, y + 0.16, 0, 0.05);
+  for (let u = s0 + 0.02; u <= s1; u += 0.28) {
     fbox(B, M.rail, f, u - 0.012, u + 0.012, y + 0.06, y + 1.0, d - 0.04, d - 0.015);
+  }
+  // Bars round the corners.
+  for (const [round, uc, sign] of [[start, s0, -1], [end, s1, 1]]) {
+    if (!round) continue;
+    const n = Math.max(2, Math.round((r * Math.PI) / 2 / 0.28));
+    for (let k = 1; k <= n; k++) {
+      const a = (k / n) * (Math.PI / 2);
+      const u = uc + sign * (r - 0.03) * Math.sin(a);
+      const z = zc + (r - 0.03) * Math.cos(a);
+      fbox(B, M.rail, f, u - 0.012, u + 0.012, y + 0.06, y + 1.0, z - 0.012, z + 0.012);
+    }
   }
 }
 
 function balcony(B, M, f, s, el, rand, firstFloor) {
   const base = s.ground.h;
   const top = base + s.floors * s.floorH;
-  const u0 = Math.max(el.u0, 0.05);
-  const u1 = Math.min(el.u1, f.L - 0.05);
-  const d = el.depth;
+  const p = balconyPlan(el, f);
+  const { u0, u1, d } = p;
   const trim = M.solid(s.trim || s.wall);
   const parapet = M.solid(el.parapet || s.trim || s.wall);
+  const from = Math.max(firstFloor, el.fromFloor || 0);
 
-  for (let i = firstFloor; i < s.floors; i++) {
+  for (let i = from; i < s.floors; i++) {
     const y = base + i * s.floorH;
     const yTop = y + s.floorH - 0.14;
     const style = (el.styles && el.styles[i]) || 'open';
 
     // Floor slab.
-    fbox(B, trim, f, u0 - 0.06, u1 + 0.06, y - 0.14, y + 0.06, 0, d + 0.06);
+    balconySlab(B, trim, f, p, y - 0.14, y + 0.06, 0.06);
 
-    if (el.rail) {
-      railing(B, M, f, u0, u1, y, d);
-    } else {
-      fbox(B, parapet, f, u0, u1, y + 0.06, y + 1.0, d - 0.12, d);
-      fbox(B, parapet, f, u0, u0 + 0.12, y + 0.06, y + 1.0, 0, d - 0.12);
-      fbox(B, parapet, f, u1 - 0.12, u1, y + 0.06, y + 1.0, 0, d - 0.12);
-    }
+    if (el.rail) railing(B, M, f, p, y);
+    else balconyEdge(B, parapet, f, p, y + 0.06, y + 1.0, 0, 0.12);
 
     if (style === 'glazed' || style === 'shutter') {
       // Balcony closed in with glass or shutters, the usual Tel Aviv conversion.
       const panel = style === 'glazed' ? M.glass : M.shutter;
       const gy0 = el.rail ? y + 0.06 : y + 1.0;
-      const zf = el.rail ? d - 0.12 : d - 0.04;
-      fbox(B, panel, f, u0 + 0.04, u1 - 0.04, gy0, yTop, zf - 0.06, zf);
-      fbox(B, panel, f, u0 + 0.03, u0 + 0.09, gy0, yTop, 0, zf - 0.06);
-      fbox(B, panel, f, u1 - 0.09, u1 - 0.03, gy0, yTop, 0, zf - 0.06);
-      const n = Math.max(2, Math.round((u1 - u0) / 1.1));
-      const step = (u1 - u0) / n;
+      const back = el.rail ? 0.06 : 0; // how far the closure sits behind the balcony's edge
+      const zf = d - back - 0.04;
+      balconyEdge(B, panel, f, p, gy0, yTop, back + 0.04, 0.06);
+      const n = Math.max(2, Math.round((p.s1 - p.s0) / 1.1));
+      const step = (p.s1 - p.s0) / n;
       for (let k = 0; k <= n; k++) {
-        const um = u0 + k * step;
+        const um = p.s0 + k * step;
         fbox(B, M.frame, f, um - 0.03, um + 0.03, gy0, yTop, zf - 0.07, zf + 0.02);
         if (k < n && style === 'glazed' && rand() < 0.3) {
           fbox(B, M.shutter, f, um + 0.05, um + step - 0.05, gy0 + 0.05, yTop - 0.05, zf - 0.06, zf + 0.01);
         }
       }
-      fbox(B, M.frame, f, u0, u1, yTop - 0.06, yTop, zf - 0.07, zf + 0.02);
+      balconyEdge(B, M.frame, f, p, yTop - 0.06, yTop, back + 0.02, 0.09);
     } else {
       // Open balcony: door and window on the wall behind it.
       fbox(B, M.frame, f, u0 + 0.43, u1 - 0.43, y + 0.06, y + 2.32, 0, 0.03);
@@ -211,7 +308,7 @@ function balcony(B, M, f, s, el, rand, firstFloor) {
     }
   }
   // Slab roofing the top balcony.
-  fbox(B, trim, f, u0 - 0.06, u1 + 0.06, top - 0.14, top + 0.06, 0, d + 0.06);
+  if (from < s.floors) balconySlab(B, trim, f, p, top - 0.14, top + 0.06, 0.06);
 }
 
 /** Ground-floor shop: glazing between piers, a sign band and sometimes an awning. */
@@ -303,6 +400,8 @@ function roofItems(B, M, b, s, frames, longest, wallMat, rand) {
 
 function hedge(B, M, b, s, longest, rand) {
   const { sides, offset: o, h } = s.hedge;
+  const wall = s.hedge.wall ?? 0.55; // height of the garden wall above the building's floor
+  const lift = wall - 0.55;
   for (const side of sides) {
     const f = longest[side];
     if (!f) continue;
@@ -311,13 +410,13 @@ function hedge(B, M, b, s, longest, rand) {
     for (let u = -o; u <= f.L + o; u += 2) {
       foot = Math.max(foot, gapBelow(B, b, f.a[0] + f.t[0] * u + f.n[0] * (o + 0.2), f.a[1] + f.t[1] * u + f.n[1] * (o + 0.2)));
     }
-    fbox(B, M.stone, f, -o, f.L + o, -foot - (foot ? 0.2 : 0), 0.55, o - 0.2, o + 0.2);
-    fbox(B, M.hedge, f, -o, f.L + o, 0.4, h, o - 1.3, o - 0.15);
+    fbox(B, M.stone, f, -o, f.L + o, -foot - (foot ? 0.2 : 0), wall, o - 0.2, o + 0.2);
+    fbox(B, M.hedge, f, -o, f.L + o, 0.4 + lift, h + lift, o - 1.3, o - 0.15);
     // Rounded clumps so the hedge line is not a straight box.
     for (let u = -o + 0.6; u < f.L + o - 0.4; u += 1.3 + rand() * 0.9) {
       const g = new THREE.IcosahedronGeometry(0.75 + rand() * 0.45, 1);
       g.scale(1, 0.8, 1);
-      g.translate(u, h - 0.25 + rand() * 0.35, o - 0.75);
+      g.translate(u, h + lift - 0.25 + rand() * 0.35, o - 0.75);
       fgeom(B, M.hedge, f, g);
     }
     // Garden trees between the hedge and the facade.
@@ -364,13 +463,67 @@ function buildBanded(B, M, b, s) {
   }
   const near = (f, c) => Math.hypot((f.a[0] + f.t[0] * f.L / 2) - c[0], (f.a[1] + f.t[1] * f.L / 2) - c[1]) < c[2];
 
+  if (s.rail) {
+    // Guard rail standing on the parapet, with a post every few metres.
+    const y = top + (s.parapet ?? 0.8);
+    for (const f of frames) {
+      if (f.L < 2) continue;
+      fbox(B, M.rail, f, 0, f.L, y + 0.5, y + 0.55, -0.16, -0.11);
+      const n = Math.max(1, Math.round(f.L / 2.5));
+      for (let k = 0; k <= n; k++) {
+        const u = Math.min(f.L - 0.03, Math.max(0.03, (k * f.L) / n));
+        fbox(B, M.rail, f, u - 0.03, u + 0.03, y, y + 0.5, -0.16, -0.11);
+      }
+    }
+  }
+
+  const rand = rng(b.id);
   for (const band of bands) {
-    const mat = bandMaterial(M, band);
     const proud = band.proud ?? 0.06;
     for (const f of frames) {
       if (!inHeadings(f, band.headings)) continue;
       if (band.within && !near(f, band.within)) continue;
       if (band.outside && near(f, band.outside)) continue;
+      if (band.minL && f.L < band.minL) continue;
+      if (band.type === 'portholes') {
+        // A row of eight-sided windows in an otherwise blank wall.
+        const n = Math.floor(f.L / band.every);
+        const size = band.y1 - band.y0;
+        for (let k = 0; k < n; k++) {
+          const u = ((k + 0.5) * f.L) / n;
+          for (const [mat, radius, depth] of [[M.frame, size / 2 + 0.1, 0.05], [M.glass, size / 2, 0.09]]) {
+            const g = new THREE.CylinderGeometry(radius, radius, depth, 8);
+            g.rotateY(Math.PI / 8);
+            g.rotateX(Math.PI / 2);
+            g.translate(u, (band.y0 + band.y1) / 2, depth / 2);
+            fgeom(B, mat, f, g);
+          }
+        }
+        continue;
+      }
+      if (band.type === 'boards') {
+        // Advertising boards hung on the wall: the panels only, with nothing on them.
+        const gap = band.gap ?? 2;
+        const n = Math.min(band.max ?? 99, Math.floor((f.L + gap) / (band.w + gap)));
+        const u0 = (f.L - (n * band.w + (n - 1) * gap)) / 2;
+        for (let k = 0; k < n; k++) {
+          const u = u0 + k * (band.w + gap);
+          fbox(B, M.rail, f, u - 0.12, u + band.w + 0.12, band.y0 - 0.12, band.y1 + 0.12, 0, 0.16);
+          fbox(B, M.solid(band.color || '#f1efe9'), f, u, u + band.w, band.y0, band.y1, 0, 0.2);
+        }
+        continue;
+      }
+      if (band.type === 'planting') {
+        // Greenery spilling over the edge of a roof garden.
+        for (let u = 0.5; u < f.L - 0.3; u += 1.1 + rand() * 0.9) {
+          const g = new THREE.IcosahedronGeometry(0.55 + rand() * 0.4, 1);
+          g.scale(1, 0.7, 0.8);
+          g.translate(u, band.y0 + rand() * 0.3, -0.1);
+          fgeom(B, M.hedge, f, g);
+        }
+        continue;
+      }
+      const mat = bandMaterial(M, band);
       fbox(B, mat, f, 0, f.L, band.y0, band.y1, 0, proud);
       if (band.mullions) {
         const n = Math.max(1, Math.round(f.L / band.mullions));
@@ -399,7 +552,23 @@ function buildTower(B, M, b, s) {
   const frames = b.pts.map((p, i) => frameOf(p, b.pts[(i + 1) % b.pts.length]));
   const core = offsetPolygon(b.pts, -0.8);
 
-  prism(B, body, core, base || -foundation(b), top);
+  const lift = s.struts ? s.struts.h : 0;
+  if (lift) {
+    // The shaft stands clear of its podium on V-shaped struts around a narrow core.
+    prism(B, body, offsetPolygon(b.pts, -3.5), base, base + lift);
+    prism(B, trim, b.pts, base + lift - 0.5, base + lift);
+    for (const f of frames) {
+      if (f.L < 3) continue;
+      const len = Math.hypot(f.L / 2, lift);
+      for (const side of [-1, 1]) {
+        const g = new THREE.BoxGeometry(len, 0.55, 0.55);
+        g.rotateZ(side * Math.atan2(lift, f.L / 2));
+        g.translate(f.L / 2 + (side * f.L) / 4, base + lift / 2, -0.6);
+        fgeom(B, trim, f, g);
+      }
+    }
+  }
+  prism(B, body, core, lift ? base + lift : base || -foundation(b), top);
   prism(B, trim, b.pts, top, top + 1.2);
   flat(B, M.roof, b.pts, top + 1.22);
   if (s.crown) {
@@ -411,7 +580,7 @@ function buildTower(B, M, b, s) {
     flat(B, M.roof, inner, top + s.crown.h + 0.02);
   }
   let level = 0;
-  for (let y = base + s.floorH; y < top; y += s.floorH, level++) {
+  for (let y = base + lift + s.floorH; y < top; y += s.floorH, level++) {
     frames.forEach((f, i) => {
       fbox(B, trim, f, 0, f.L, y - 0.14, y + 0.08, -0.8, 0.25);
       // Alternate solid balcony fronts between neighbouring bays and floors.
@@ -470,7 +639,14 @@ export function buildBuilding(B, M, b, spec) {
   }
   flat(B, M.roof, b.pts, top + 0.02);
 
-  const shops = s.shops !== false && s.ground.type === 'solid' && s.floors > 1 ? b.shopEdges || [] : [];
+  // Shops are where the map data puts them, unless a spec names the facades by heading.
+  // `shops: true` keeps them on a single-storey building, `shops: false` drops them all.
+  let shops = [];
+  if (s.shops !== false && s.ground.type === 'solid' && (s.floors > 1 || s.shops === true)) {
+    shops = s.shopHeadings
+      ? frames.map((f, i) => (inHeadings(f, s.shopHeadings) && f.L > 2.5 ? i : -1)).filter((i) => i >= 0)
+      : b.shopEdges || [];
+  }
   // The front door goes on the longest wall without shops (the street wall of most houses).
   const solid = s.ground.type === 'solid';
   const doorFrame = solid && s.door !== false
@@ -492,6 +668,23 @@ export function buildBuilding(B, M, b, spec) {
       fbox(B, M[strip.material || 'glassBlue'], f, u - strip.w / 2, u + strip.w / 2, y0, top - 0.2, 0, 0.1);
       for (let y = y0; y < top - 0.3; y += s.floorH) fbox(B, M.rail, f, u - strip.w / 2, u + strip.w / 2, y - 0.05, y + 0.05, 0, 0.13);
     }
+    const curtain = (s.curtain || []).find((c) => inHeadings(f, c.headings) && f.L >= (c.minL ?? 2));
+    if (curtain) {
+      // A whole face of glass in a dark grid, as on a refitted office front.
+      const y0 = base + Math.max(firstFloor, curtain.from ?? 1) * s.floorH + 0.15;
+      const y1 = top - 0.15;
+      fbox(B, M[curtain.material || 'storefront'], f, 0.15, f.L - 0.15, y0, y1, 0, 0.08);
+      const n = Math.max(1, Math.round(f.L / (curtain.mullions || 1.5)));
+      for (let k = 0; k <= n; k++) {
+        const u = 0.15 + (k * (f.L - 0.3)) / n;
+        fbox(B, M.rail, f, u - 0.04, u + 0.04, y0, y1, 0, 0.13);
+      }
+      for (let y = y0; y <= y1 + 0.01; y += (y1 - y0) / Math.max(1, Math.round((y1 - y0) / (s.floorH / 2)))) {
+        fbox(B, M.rail, f, 0.15, f.L - 0.15, y - 0.04, y + 0.04, 0, 0.12);
+      }
+      if (shop) shopfront(B, M, f, s, wallMat, rand);
+      return;
+    }
     const ribbon = (s.ribbons || []).find((r) => inHeadings(f, r.headings));
     if (ribbon) {
       // Continuous window band, as on the rounded corners of Bauhaus buildings.
@@ -502,6 +695,7 @@ export function buildBuilding(B, M, b, spec) {
           fbox(B, M.glass, f, 0.16, f.L - 0.16, y0, y0 + ribbon.h, 0, 0.06);
         }
       }
+      if (shop) shopfront(B, M, f, s, wallMat, rand);
       return;
     }
     const els = facadeElements(s, f, longest, rand);

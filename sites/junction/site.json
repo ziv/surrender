@@ -108,6 +108,41 @@
       "y": 47.0,
       "heading": 140,
       "pitch": 16
+    },
+    "dz45blockA": {
+      "label": "From Dizengoff 45, Center block A",
+      "x": -30.8,
+      "y": 38.9,
+      "heading": 235,
+      "pitch": 16
+    },
+    "dz42corner": {
+      "label": "From Dizengoff 42, the side-street corner",
+      "x": 80.8,
+      "y": -20.4,
+      "heading": 12,
+      "pitch": 18
+    },
+    "kg53west": {
+      "label": "From King George 53, west side",
+      "x": -24.3,
+      "y": -62.5,
+      "heading": 299,
+      "pitch": 16
+    },
+    "kg56east": {
+      "label": "From King George 56, east side",
+      "x": 33.1,
+      "y": 39.7,
+      "heading": 117,
+      "pitch": 18
+    },
+    "kg77east": {
+      "label": "From King George 77, east side",
+      "x": 51.4,
+      "y": 82.9,
+      "heading": 105,
+      "pitch": 16
     }
   },
   "cityOutlines": [

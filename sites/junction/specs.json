@@ -1,8 +1,8 @@
 {
-  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Band headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres.",
+  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres, and to facades of at least minL metres. Band types: plain (a colour or material), 'portholes' (eight-sided windows every so many metres), 'boards' (blank advertising panels), 'planting' (greenery on a roof edge). For ordinary buildings: 'balconies' places balcony stacks on the facades with the given headings, from/to being fractions of the facade's length counted left to right as seen from the street; round ('start', 'end' or 'both') rounds the front corners. 'curtain' glazes a whole face. 'shopHeadings' says which faces have shops when the map data is wrong; shops: false removes them. 'hedge' is a garden wall with planting in front of the longest facade on the given sides.",
   "35198843": {
     "label": "Dizengoff Center, building A (west corner)",
-    "seen": "King George side and the Dizengoff side near the junction; the far west end is not seen",
+    "seen": "King George side and the Dizengoff side as far as the first bridge and a little beyond; the far west end is not seen",
     "style": "bands",
     "height": 15,
     "parapet": 0.9,
@@ -61,9 +61,9 @@
       },
       {
         "y0": 6.0,
-        "y1": 8.2,
+        "y1": 7.3,
         "material": "glass",
-        "mullions": 2.4,
+        "mullions": 2.0,
         "headings": [
           10,
           90
@@ -75,10 +75,13 @@
         ]
       },
       {
-        "y0": 10.2,
-        "y1": 12.4,
-        "material": "glass",
-        "mullions": 2.4,
+        "type": "boards",
+        "y0": 8.3,
+        "y1": 13.2,
+        "w": 8.5,
+        "gap": 2.5,
+        "max": 3,
+        "color": "#f1efe9",
         "headings": [
           10,
           90
@@ -87,13 +90,15 @@
           -12,
           8,
           34
-        ]
+        ],
+        "minL": 18
       }
-    ]
+    ],
+    "rail": true
   },
   "35199086": {
     "label": "Dizengoff Center, building B (north corner, under the tower)",
-    "seen": "King George side, the round corner, and the Dizengoff side near the bridge",
+    "seen": "King George side, the round corner, and the Dizengoff side from the corner to the first bridge and a little beyond",
     "style": "bands",
     "height": 14.8,
     "parapet": 0.9,
@@ -151,24 +156,34 @@
         ]
       },
       {
-        "y0": 6.0,
-        "y1": 8.2,
+        "y0": 6.3,
+        "y1": 7.5,
         "material": "glass",
-        "mullions": 2.4,
+        "mullions": 1.5,
         "headings": [
           200,
           275
         ]
       },
       {
-        "y0": 10.2,
-        "y1": 12.4,
-        "material": "glass",
-        "mullions": 2.4,
+        "type": "portholes",
+        "y0": 9.9,
+        "y1": 11.3,
+        "every": 4.2,
         "headings": [
           200,
           275
-        ]
+        ],
+        "minL": 6
+      },
+      {
+        "type": "planting",
+        "y0": 15.6,
+        "headings": [
+          200,
+          275
+        ],
+        "minL": 6
       }
     ]
   },
@@ -235,7 +250,7 @@
   },
   "36122": {
     "label": "Dizengoff Tower",
-    "seen": "from three sides at a distance. The shaft reaches about 93 m (measured from two views); the surveyed 103 m is the set-back crown. The balcony pattern is a simplification of the real zigzag.",
+    "seen": "from three sides at a distance, and its foot from the street below. The shaft reaches about 93 m (measured from two views); the surveyed 103 m is the set-back crown. It stands clear of the podium roof on slanting struts. The balcony pattern is a simplification of the real zigzag.",
     "style": "tower",
     "base": 16,
     "floorH": 3.3,
@@ -245,11 +260,14 @@
     "crown": {
       "scale": 0.68,
       "h": 10
+    },
+    "struts": {
+      "h": 6.5
     }
   },
   "31110": {
     "label": "South corner: Ophir Hotel building",
-    "seen": "the face on Dizengoff Street: brown cladding, a dark glazed strip up the middle, a glazed ground floor under a concrete canopy",
+    "seen": "the face on Dizengoff Street: brown cladding, a dark glazed strip up the middle, a glazed ground floor under a concrete canopy; the face on King George Street: dark glass in a black grid above the shops",
     "wall": "#94684e",
     "stain": 0.3,
     "auto": {
@@ -278,7 +296,19 @@
     ],
     "awning": "#a9a498",
     "sign": "#8f887a",
-    "door": false
+    "door": false,
+    "curtain": [
+      {
+        "headings": [
+          285,
+          325
+        ],
+        "minL": 3,
+        "from": 1,
+        "material": "storefront",
+        "mullions": 1.4
+      }
+    ]
   },
   "31497": {
     "label": "East corner: Bauhaus building with the round corner",
@@ -364,6 +394,637 @@
       ],
       "offset": 3.0,
       "h": 1.2
+    }
+  },
+  "31121": {
+    "label": "Dizengoff 46, south side: grey concrete house on a raised terrace",
+    "seen": "from Dizengoff Street, partly behind a ficus: set back above a retaining wall with garage doors, large dark-framed windows, a white rounded balcony at the west end",
+    "wall": "#b9b4a8",
+    "stain": 0.4,
+    "shops": false,
+    "auto": {
+      "w": 2.0,
+      "h": 1.6,
+      "spacing": 4.5,
+      "frame": "#2b2d30",
+      "shutterP": 0,
+      "acP": 0.1
+    },
+    "balconies": [
+      {
+        "headings": [
+          0,
+          30
+        ],
+        "minL": 10,
+        "from": 0.62,
+        "to": 1.0,
+        "depth": 1.4,
+        "round": "end",
+        "parapet": "#e9e7e0"
+      }
+    ],
+    "hedge": {
+      "sides": [
+        "N"
+      ],
+      "offset": 5.0,
+      "h": 1.0,
+      "wall": 0.5
+    }
+  },
+  "31622": {
+    "label": "Dizengoff 42, south side: 1930s house behind a garden",
+    "seen": "mostly hidden by the garden trees: pale plaster, a tall stairwell window over the door in the middle, a retaining wall with steps up from the pavement",
+    "wall": "#cfc9b8",
+    "stain": 0.45,
+    "shops": false,
+    "auto": {
+      "w": 1.0,
+      "h": 1.3,
+      "spacing": 3.4,
+      "shutterP": 0.5,
+      "acP": 0.15
+    },
+    "balconies": [],
+    "strips": [
+      {
+        "headings": [
+          0,
+          30
+        ],
+        "at": 0.5,
+        "w": 1.2,
+        "minL": 7.5,
+        "material": "glass"
+      }
+    ],
+    "hedge": {
+      "sides": [
+        "N"
+      ],
+      "offset": 4.0,
+      "h": 1.3,
+      "wall": 0.7
+    }
+  },
+  "31620": {
+    "label": "Dizengoff 40, south side",
+    "seen": "almost nothing: white walls behind a row of ficus trees, a plastered garden wall with steps",
+    "wall": "#e6e3da",
+    "stain": 0.3,
+    "shops": false,
+    "balconies": [],
+    "hedge": {
+      "sides": [
+        "N"
+      ],
+      "offset": 5.0,
+      "h": 1.2,
+      "wall": 0.6
+    }
+  },
+  "36761": {
+    "label": "Dizengoff, north side, west corner of the side street: white house with rounded balconies",
+    "seen": "from across Dizengoff: white, rounded balconies with solid fronts wrapping the corner, a low stone garden wall with a hedge",
+    "wall": "#eceae3",
+    "stain": 0.25,
+    "shops": false,
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.4,
+      "shutterP": 0.3,
+      "acP": 0.15
+    },
+    "balconies": [
+      {
+        "headings": [
+          180,
+          200
+        ],
+        "minL": 4,
+        "from": 0.0,
+        "to": 1.0,
+        "depth": 1.3,
+        "round": "both"
+      },
+      {
+        "headings": [
+          95,
+          120
+        ],
+        "minL": 7,
+        "from": 0.1,
+        "to": 0.9,
+        "depth": 1.1,
+        "round": "start"
+      }
+    ],
+    "hedge": {
+      "sides": [
+        "S",
+        "E"
+      ],
+      "offset": 3.0,
+      "h": 1.2
+    }
+  },
+  "31542": {
+    "label": "Dizengoff 37, north side, east corner of the side street",
+    "seen": "from Dizengoff: beige, on an open ground floor, glazed-in balconies stacked on the south-west corner, shuttered windows on the side street",
+    "wall": "#d8c9a4",
+    "stain": 0.3,
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.3,
+      "shutter": "#e6dfc9",
+      "shutterP": 0.5,
+      "acP": 0.3
+    },
+    "balconies": [
+      {
+        "headings": [
+          180,
+          200
+        ],
+        "minL": 5,
+        "from": 0.0,
+        "to": 1.0,
+        "depth": 1.1,
+        "style": "glazed"
+      },
+      {
+        "headings": [
+          275,
+          290
+        ],
+        "minL": 9.5,
+        "from": 0.55,
+        "to": 1.0,
+        "depth": 1.1,
+        "style": "glazed"
+      }
+    ],
+    "hedge": {
+      "sides": [
+        "S"
+      ],
+      "offset": 3.0,
+      "h": 1.0
+    }
+  },
+  "31621": {
+    "label": "King George 52, behind the raised terrace",
+    "seen": "barely: a beige house set back behind the terrace bar and its trees",
+    "wall": "#d2c6ab",
+    "stain": 0.35,
+    "shops": false,
+    "door": false,
+    "balconies": [],
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.4,
+      "shutterP": 0.4,
+      "acP": 0.3
+    }
+  },
+  "69033": {
+    "label": "King George 55: low cafe pavilion under the trees",
+    "seen": "blurred in Street View; only its size, dark awnings and the trees around it are known",
+    "wall": "#3d3b38",
+    "stain": 0.1,
+    "parapet": 0.3,
+    "shops": true,
+    "door": false,
+    "awning": "#26272a",
+    "sign": "#26272a",
+    "roof": {}
+  },
+  "31617": {
+    "label": "King George 53: white building with the bakery on the ground floor",
+    "seen": "the face on King George Street: white, black shop fascias with pale striped awnings, a railed balcony, a glazed room set back on the roof; three storeys, lower than the surveyed height, which takes in the roof room",
+    "wall": "#e9e6de",
+    "stain": 0.25,
+    "sign": "#1b1c1e",
+    "awning": "#e3dfd4",
+    "auto": {
+      "w": 1.3,
+      "h": 1.4,
+      "spacing": 3.4,
+      "shutterP": 0.2,
+      "acP": 0.2
+    },
+    "balconies": [
+      {
+        "headings": [
+          100,
+          130
+        ],
+        "minL": 6,
+        "from": 0.08,
+        "to": 0.6,
+        "depth": 1.0,
+        "rail": true
+      }
+    ],
+    "roof": {
+      "penthouse": [
+        9,
+        6,
+        2.7
+      ]
+    },
+    "floors": 3,
+    "floorH": 3.9
+  },
+  "36117": {
+    "label": "King George 51a: exchange kiosk in the gap between two buildings",
+    "seen": "single storey with a blue sign; the gap above it is open",
+    "floors": 1,
+    "floorH": 3.6,
+    "parapet": 0.3,
+    "wall": "#e8e6e0",
+    "stain": 0.15,
+    "shops": true,
+    "door": false,
+    "sign": "#2456a6",
+    "awning": "#2456a6",
+    "roof": {}
+  },
+  "31608": {
+    "label": "King George 51: beige building with stacked balconies",
+    "seen": "the face on King George Street: beige, solid-fronted balconies one above the other, dark-framed bay windows, a grey shop sign",
+    "wall": "#c4b596",
+    "stain": 0.4,
+    "sign": "#5b5d60",
+    "auto": {
+      "w": 1.4,
+      "h": 1.5,
+      "spacing": 3.5,
+      "frame": "#3b3a38",
+      "shutterP": 0.2,
+      "acP": 0.4
+    },
+    "balconies": [
+      {
+        "headings": [
+          105,
+          130
+        ],
+        "minL": 8,
+        "from": 0.12,
+        "to": 0.88,
+        "depth": 1.1,
+        "parapet": "#cbbd9f"
+      },
+      {
+        "headings": [
+          105,
+          130
+        ],
+        "minL": 5,
+        "maxL": 7.9,
+        "from": 0.15,
+        "to": 0.85,
+        "depth": 1.0,
+        "style": "glazed",
+        "parapet": "#cbbd9f"
+      }
+    ]
+  },
+  "29661": {
+    "label": "King George 49: grey building with long railed balconies",
+    "seen": "the face on King George Street: grey plaster, balconies with metal railings across the front, most of them closed in, a grocery under a red and white sign",
+    "wall": "#bcb6a8",
+    "stain": 0.45,
+    "sign": "#b3262a",
+    "awning": "#e8e4da",
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.3,
+      "shutterP": 0.4,
+      "acP": 0.5
+    },
+    "balconies": [
+      {
+        "headings": [
+          105,
+          135
+        ],
+        "minL": 10,
+        "from": 0.04,
+        "to": 0.96,
+        "depth": 1.0,
+        "rail": true,
+        "style": [
+          "open",
+          "glazed",
+          "shutter",
+          "glazed",
+          "open"
+        ]
+      }
+    ]
+  },
+  "31149": {
+    "label": "King George 56: pale building next to the round-cornered one",
+    "seen": "the face on King George Street: pale grey, a rounded glazed-in balcony stack at the north end, shallow railed balconies in the middle, a red shop sign, a frame on the roof",
+    "wall": "#dedcd5",
+    "stain": 0.3,
+    "sign": "#a8282a",
+    "awning": false,
+    "auto": {
+      "w": 1.2,
+      "h": 1.5,
+      "spacing": 3.2,
+      "shutterP": 0.3,
+      "acP": 0.25
+    },
+    "balconies": [
+      {
+        "headings": [
+          285,
+          310
+        ],
+        "minL": 10,
+        "from": 0.0,
+        "to": 0.3,
+        "depth": 1.1,
+        "style": "glazed",
+        "round": "start"
+      },
+      {
+        "headings": [
+          285,
+          310
+        ],
+        "minL": 10,
+        "from": 0.45,
+        "to": 0.78,
+        "depth": 0.5,
+        "rail": true
+      }
+    ],
+    "roof": {
+      "penthouse": [
+        6,
+        5,
+        2.6
+      ],
+      "tanks": 2,
+      "tankSide": "E"
+    }
+  },
+  "31512": {
+    "label": "King George 58: plain beige building of the 1930s",
+    "seen": "the face on King George Street: beige, solid-fronted balconies, a shop under a red awning",
+    "wall": "#cbbd9f",
+    "stain": 0.4,
+    "sign": "#a8282a",
+    "awning": "#a8282a",
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.3,
+      "shutterP": 0.4,
+      "acP": 0.4
+    },
+    "balconies": [
+      {
+        "headings": [
+          285,
+          310
+        ],
+        "minL": 5,
+        "from": 0.1,
+        "to": 0.9,
+        "depth": 0.9
+      }
+    ]
+  },
+  "31520": {
+    "label": "King George 60: tan building with glazed bays",
+    "seen": "the face on King George Street: tan, balconies closed in with dark-framed glazing on every floor",
+    "wall": "#c6b898",
+    "stain": 0.35,
+    "auto": {
+      "w": 1.2,
+      "h": 1.4,
+      "spacing": 3.3,
+      "frame": "#4a4844",
+      "shutterP": 0.3,
+      "acP": 0.4
+    },
+    "balconies": [
+      {
+        "headings": [
+          285,
+          310
+        ],
+        "minL": 8,
+        "from": 0.08,
+        "to": 0.92,
+        "depth": 1.0,
+        "style": "glazed"
+      }
+    ]
+  },
+  "31527": {
+    "label": "King George 62: beige building with a health-food shop",
+    "seen": "the face on King George Street, in shade: beige, solid-fronted balconies partly closed in, a pale shop sign",
+    "wall": "#d1c4a5",
+    "stain": 0.35,
+    "sign": "#e9e6dc",
+    "awning": "#4f7a4a",
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.3,
+      "shutterP": 0.4,
+      "acP": 0.4
+    },
+    "balconies": [
+      {
+        "headings": [
+          285,
+          310
+        ],
+        "minL": 8,
+        "from": 0.1,
+        "to": 0.9,
+        "depth": 1.0,
+        "style": [
+          "open",
+          "open",
+          "glazed",
+          "glazed",
+          "open"
+        ]
+      }
+    ]
+  },
+  "31546": {
+    "label": "King George 64: white building with railed balconies",
+    "seen": "the face on King George Street: off-white, a glazed-in stack on the left, balconies with dark railings on the right, shops under yellow and green signs",
+    "wall": "#dfddd6",
+    "stain": 0.3,
+    "sign": "#c9a13b",
+    "awning": false,
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.3,
+      "shutterP": 0.3,
+      "acP": 0.3
+    },
+    "balconies": [
+      {
+        "headings": [
+          290,
+          315
+        ],
+        "minL": 8,
+        "from": 0.0,
+        "to": 0.4,
+        "depth": 1.0,
+        "style": "glazed"
+      },
+      {
+        "headings": [
+          290,
+          315
+        ],
+        "minL": 8,
+        "from": 0.5,
+        "to": 1.0,
+        "depth": 1.0,
+        "rail": true
+      }
+    ]
+  },
+  "36126": {
+    "label": "King George 77: deep beige building along the side street",
+    "seen": "its long side on the side street and the narrow front on King George: beige, plain shuttered windows, air conditioners",
+    "wall": "#d6c7a2",
+    "stain": 0.4,
+    "balconies": [],
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.4,
+      "shutter": "#e9e2cc",
+      "shutterP": 0.6,
+      "acP": 0.5
+    }
+  },
+  "36651": {
+    "label": "King George 79: narrow cream building behind the big ficus",
+    "seen": "the narrow front on King George Street, behind a tree: a railed balcony over a yellow shopfront",
+    "wall": "#e3d9bf",
+    "stain": 0.35,
+    "sign": "#d9b23a",
+    "awning": "#3a2f28",
+    "auto": {
+      "w": 1.1,
+      "h": 1.3,
+      "spacing": 3.4,
+      "shutterP": 0.4,
+      "acP": 0.3
+    },
+    "balconies": [
+      {
+        "headings": [
+          110,
+          135
+        ],
+        "minL": 3,
+        "from": 0.0,
+        "to": 1.0,
+        "depth": 1.0,
+        "rail": true
+      }
+    ]
+  },
+  "69782": {
+    "label": "King George 81: new white apartment building (2023)",
+    "seen": "while still behind a hoarding in 2022: white, large dark-framed openings, deep balconies with timber-clad fronts",
+    "wall": "#f0eee9",
+    "stain": 0.05,
+    "sign": "#e9e6dc",
+    "awning": false,
+    "roof": {},
+    "auto": {
+      "w": 1.6,
+      "h": 1.8,
+      "spacing": 4.0,
+      "sill": 0.5,
+      "frame": "#2c2e31",
+      "shutterP": 0,
+      "acP": 0
+    },
+    "balconies": [
+      {
+        "headings": [
+          110,
+          135
+        ],
+        "minL": 6,
+        "from": 0.3,
+        "to": 1.0,
+        "depth": 1.6,
+        "parapet": "#b08a5e"
+      },
+      {
+        "headings": [
+          200,
+          225
+        ],
+        "minL": 10,
+        "from": 0.5,
+        "to": 1.0,
+        "depth": 1.6,
+        "parapet": "#b08a5e"
+      }
+    ]
+  },
+  "31002": {
+    "label": "King George 83: white building with a glazed first floor over a cafe",
+    "seen": "the face on King George Street: white, a continuous band of glazing on the upper floors, a cafe under dark awnings; two glazed storeys over the cafe and a set-back room on the roof, lower than the surveyed height suggests",
+    "wall": "#eceae4",
+    "stain": 0.25,
+    "sign": "#26272a",
+    "awning": "#26272a",
+    "balconies": [],
+    "auto": {
+      "w": 1.2,
+      "h": 1.4,
+      "spacing": 3.4,
+      "shutterP": 0.2,
+      "acP": 0.2
+    },
+    "ribbons": [
+      {
+        "headings": [
+          110,
+          135
+        ],
+        "from": 1,
+        "sill": 0.9,
+        "h": 1.5
+      }
+    ],
+    "floors": 3,
+    "floorH": 3.7,
+    "roof": {
+      "penthouse": [
+        8,
+        6,
+        2.8
+      ]
     }
   }
 }
