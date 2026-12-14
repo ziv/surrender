@@ -1,0 +1,39 @@
+{
+  "_readme": "Position corrections in metres (dx east, dy north).",
+  "shifts": [
+    {
+      "ids": [
+        35198843,
+        565009998,
+        565009999
+      ],
+      "dx": -2.0,
+      "dy": -0.8,
+      "why": "The Dizengoff Center parts come from OpenStreetMap. Compared with the city's surveyed outline of the same complex (building 31607) they sit about 2 m too far east, so they are moved onto the survey."
+    },
+    {
+      "ids": [
+        35199086
+      ],
+      "dx": -3.0,
+      "dy": -0.8,
+      "why": "Block B: as the other Center parts, plus one more metre west. Its King George wall is a single straight edge in OpenStreetMap and sits about a metre in front of the surveyed wall; the Street View from King George 54 agrees with the survey."
+    },
+    {
+      "ids": [
+        31497
+      ],
+      "dx": -0.3,
+      "dy": 1.2,
+      "why": "East corner building: in the Street View from Dizengoff 43 its facade is about 10% narrower and lower than the survey position gives, so it stands a little over a metre further from the road."
+    },
+    {
+      "ids": [
+        36122
+      ],
+      "dx": 2.5,
+      "dy": 2.0,
+      "why": "Dizengoff Tower: seen from Dizengoff 43 and from King George 54 it sits about 3 degrees clockwise of the survey outline in both views, which puts it roughly 3 m to the north-east."
+    }
+  ]
+}

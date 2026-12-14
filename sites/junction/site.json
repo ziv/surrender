@@ -1,0 +1,610 @@
+{
+  "title": "Dizengoff × King George, Tel Aviv",
+  "origin": {
+    "lat": 32.0748226579159,
+    "lon": 34.77576852915206
+  },
+  "radius": 175,
+  "buildingSource": "city",
+  "dropCity": [
+    31607,
+    36122
+  ],
+  "osmParts": [
+    35198843,
+    35199086,
+    565009998,
+    565009999
+  ],
+  "scenery": true,
+  "views": {
+    "overview": {
+      "label": "Overview",
+      "orbit": true,
+      "pos": [
+        105,
+        80,
+        40
+      ],
+      "target": [
+        0,
+        8,
+        -15
+      ]
+    },
+    "plan": {
+      "label": "Junction from above",
+      "orbit": true,
+      "pos": [
+        10,
+        95,
+        -2
+      ],
+      "target": [
+        10,
+        0,
+        -3
+      ]
+    },
+    "dz43west": {
+      "label": "From Dizengoff 43, towards the Center",
+      "x": 30.3,
+      "y": -8.8,
+      "heading": 295,
+      "pitch": 15
+    },
+    "dz43south": {
+      "label": "South corner (hotel)",
+      "x": 30.3,
+      "y": -8.8,
+      "heading": 200,
+      "pitch": 20
+    },
+    "dz43east": {
+      "label": "East corner (Bauhaus)",
+      "x": 30.3,
+      "y": -8.8,
+      "heading": 40,
+      "pitch": 20
+    },
+    "kg57north": {
+      "label": "From King George 57, north",
+      "x": -2.6,
+      "y": -35.3,
+      "heading": 15,
+      "pitch": 18
+    },
+    "kg57west": {
+      "label": "Center block A on King George",
+      "x": -2.6,
+      "y": -35.3,
+      "heading": 285,
+      "pitch": 18
+    },
+    "kg54west": {
+      "label": "From King George 54, both Center corners",
+      "x": 24.4,
+      "y": 22.1,
+      "heading": 255,
+      "pitch": 18
+    },
+    "kg54north": {
+      "label": "Center block B and the tower",
+      "x": 24.4,
+      "y": 22.1,
+      "heading": 335,
+      "pitch": 30
+    },
+    "dz50bridge": {
+      "label": "From Dizengoff 50, through the bridge",
+      "x": -37.6,
+      "y": 47.0,
+      "heading": 140,
+      "pitch": 16
+    }
+  },
+  "cityOutlines": [
+    36122
+  ],
+  "surface": {
+    "_readme": "The carriageway at the junction, traced by eye from the city's 2023 orthophoto (IView2Ortho2023), in local metres. Within 30 m of the zone centre it replaces the estimate from road centre lines; between 30 and 40 m the two are blended.",
+    "core": {
+      "zone": [
+        10,
+        3,
+        30,
+        40
+      ],
+      "carriageway": [
+        [
+          -22.2,
+          36.2
+        ],
+        [
+          -8.66,
+          24.3
+        ],
+        [
+          0.97,
+          15.9
+        ],
+        [
+          3.4,
+          15.7
+        ],
+        [
+          5.8,
+          16.7
+        ],
+        [
+          9.2,
+          18.0
+        ],
+        [
+          13.3,
+          19.3
+        ],
+        [
+          16.3,
+          21.3
+        ],
+        [
+          19.0,
+          24.0
+        ],
+        [
+          23.9,
+          34.1
+        ],
+        [
+          28.1,
+          43.2
+        ],
+        [
+          39.7,
+          43.2
+        ],
+        [
+          33.85,
+          30.5
+        ],
+        [
+          27.7,
+          17.0
+        ],
+        [
+          23.2,
+          6.7
+        ],
+        [
+          23.6,
+          3.5
+        ],
+        [
+          24.3,
+          1.2
+        ],
+        [
+          25.6,
+          -0.6
+        ],
+        [
+          28.5,
+          -2.0
+        ],
+        [
+          33.8,
+          -3.7
+        ],
+        [
+          43.2,
+          -6.7
+        ],
+        [
+          56.0,
+          -10.8
+        ],
+        [
+          56.0,
+          -19.9
+        ],
+        [
+          36.7,
+          -13.9
+        ],
+        [
+          24.7,
+          -10.2
+        ],
+        [
+          22.6,
+          -10.6
+        ],
+        [
+          18.15,
+          -11.3
+        ],
+        [
+          14.7,
+          -12.3
+        ],
+        [
+          12.0,
+          -14.0
+        ],
+        [
+          10.0,
+          -16.9
+        ],
+        [
+          7.3,
+          -21.8
+        ],
+        [
+          3.9,
+          -28.4
+        ],
+        [
+          -0.7,
+          -37.3
+        ],
+        [
+          -11.8,
+          -37.0
+        ],
+        [
+          -7.7,
+          -29.05
+        ],
+        [
+          -2.3,
+          -18.7
+        ],
+        [
+          0.9,
+          -9.8
+        ],
+        [
+          1.0,
+          -8.5
+        ],
+        [
+          0.4,
+          -5.6
+        ],
+        [
+          -1.3,
+          -2.2
+        ],
+        [
+          -5.75,
+          1.9
+        ],
+        [
+          -21.4,
+          15.7
+        ],
+        [
+          -34.9,
+          27.6
+        ]
+      ]
+    },
+    "paintedKerb": [
+      [
+        24,
+        3,
+        8
+      ],
+      [
+        29,
+        22,
+        9
+      ],
+      [
+        33,
+        33,
+        6
+      ],
+      [
+        4,
+        -18,
+        9
+      ],
+      [
+        0,
+        -28,
+        9
+      ]
+    ],
+    "bollards": [
+      [
+        24.5,
+        2,
+        7.5
+      ],
+      [
+        9,
+        17.5,
+        9
+      ],
+      [
+        16,
+        -12,
+        8
+      ],
+      [
+        0,
+        -5.5,
+        6
+      ]
+    ]
+  },
+  "crossings": [
+    {
+      "name": "Dizengoff, north-west arm",
+      "a": [
+        -8.9,
+        4.9
+      ],
+      "b": [
+        1.0,
+        15.4
+      ],
+      "w": 3.6,
+      "stop": 0.47
+    },
+    {
+      "name": "King George, north arm",
+      "a": [
+        16.2,
+        20.3
+      ],
+      "b": [
+        26.9,
+        14.75
+      ],
+      "w": 3.5,
+      "stop": 0.53,
+      "mast": "a"
+    },
+    {
+      "name": "Dizengoff, east arm",
+      "a": [
+        25.9,
+        -1.1
+      ],
+      "b": [
+        25.1,
+        -10.1
+      ],
+      "w": 4.4,
+      "stop": 0.66
+    },
+    {
+      "name": "King George, south arm",
+      "a": [
+        1.3,
+        -10.0
+      ],
+      "b": [
+        10.8,
+        -16.0
+      ],
+      "w": 3.4,
+      "stop": 0.66
+    }
+  ],
+  "markings": [
+    {
+      "type": "dashed",
+      "pts": [
+        [
+          30,
+          -5.6
+        ],
+        [
+          42,
+          -9.4
+        ]
+      ]
+    },
+    {
+      "type": "double",
+      "pts": [
+        [
+          30,
+          -8.72
+        ],
+        [
+          42,
+          -12.3
+        ],
+        [
+          48.5,
+          -10.8
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        36,
+        -5.95
+      ],
+      "dir": [
+        -0.955,
+        0.3
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        36,
+        -9.05
+      ],
+      "dir": [
+        -0.955,
+        0.3
+      ]
+    },
+    {
+      "type": "double",
+      "pts": [
+        [
+          23.73,
+          20.37
+        ],
+        [
+          30.2,
+          34.5
+        ]
+      ]
+    },
+    {
+      "type": "dashed",
+      "pts": [
+        [
+          21.18,
+          21.53
+        ],
+        [
+          27.65,
+          35.66
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        25.2,
+        27.0
+      ],
+      "dir": [
+        -0.416,
+        -0.909
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        22.7,
+        28.1
+      ],
+      "dir": [
+        -0.416,
+        -0.909
+      ]
+    },
+    {
+      "type": "solid",
+      "pts": [
+        [
+          2.25,
+          -15.56
+        ],
+        [
+          -5.8,
+          -31.06
+        ]
+      ]
+    },
+    {
+      "type": "dashed",
+      "pts": [
+        [
+          5.17,
+          -17.08
+        ],
+        [
+          -2.88,
+          -32.58
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        0.26,
+        -22.96
+      ],
+      "dir": [
+        0.46,
+        0.887
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        3.14,
+        -24.46
+      ],
+      "dir": [
+        0.46,
+        0.887
+      ]
+    },
+    {
+      "type": "yellowDashed",
+      "pts": [
+        [
+          -9.97,
+          10.5
+        ],
+        [
+          -21.59,
+          20.73
+        ]
+      ]
+    },
+    {
+      "type": "solid",
+      "pts": [
+        [
+          -7.66,
+          13.12
+        ],
+        [
+          -19.28,
+          23.35
+        ]
+      ]
+    },
+    {
+      "type": "dashed",
+      "pts": [
+        [
+          -5.42,
+          15.67
+        ],
+        [
+          -17.04,
+          25.9
+        ]
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        -10.66,
+        18.03
+      ],
+      "dir": [
+        -0.75,
+        0.66
+      ]
+    },
+    {
+      "type": "arrow",
+      "at": [
+        -8.41,
+        20.58
+      ],
+      "dir": [
+        -0.75,
+        0.66
+      ]
+    }
+  ],
+  "_surveyed": "Crossings, lane markings, painted kerbs and bollard corners were read off the city's 2023 orthophoto and Street View (July 2022). Positions are good to about a metre."
+}

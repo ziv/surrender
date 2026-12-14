@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D street study</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #c7d3df; font: 13px/1.4 system-ui, sans-serif; color: #23262a; }
+  #app, #app canvas { display: block; width: 100%; height: 100%; }
+  #panel { position: fixed; top: 12px; left: 12px; max-width: 250px; padding: 12px 14px; border-radius: 10px; background: rgba(255, 255, 255, 0.88); box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18); }
+  #panel h1 { margin: 0 0 2px; font-size: 14px; }
+  #panel p { margin: 0 0 10px; color: #5b6168; font-size: 12px; }
+  #views { display: flex; flex-direction: column; gap: 4px; }
+  #views button { padding: 6px 9px; border: 1px solid #c9ced4; border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  #views button:hover { background: #eef2f6; }
+  #views button.active { border-color: #2f6fb0; background: #e3eefa; }
+  #export { margin-top: 12px; padding-top: 10px; border-top: 1px solid #d8dce1; }
+  #export h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+  #export .row { display: flex; gap: 4px; }
+  #export button { flex: 1; padding: 6px 4px; border: 1px solid #c9ced4; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  #export button:hover { background: #eef2f6; }
+  #export-status { min-height: 16px; margin-top: 6px; color: #5b6168; font-size: 12px; }
+  #error { position: fixed; bottom: 12px; left: 12px; color: #a3261c; font-weight: 600; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./node_modules/three/build/three.module.js",
+    "three/addons/": "./node_modules/three/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="panel">
+  <h1 id="title">Loading…</h1>
+  <p>Drag to orbit, scroll to zoom, right-drag to pan. The street-level views sit at the Street View positions used to study the buildings.</p>
+  <div id="views"></div>
+  <div id="export">
+    <h2>Export</h2>
+    <div class="row">
+      <button id="export-glb" title="One binary file. Opens in Blender, Unity, Unreal, three.js and most viewers.">glTF binary (.glb)</button>
+      <button id="export-gltf" title="The same model as readable JSON with the data embedded.">glTF (.gltf)</button>
+    </div>
+    <div id="export-status"></div>
+  </div>
+</div>
+<div id="error"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

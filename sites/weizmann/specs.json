@@ -1,0 +1,109 @@
+{
+  "_readme": "Hand-written facade specs, keyed by OpenStreetMap way id. Facades are named by the compass direction they face. Along a facade, u is metres from the LEFT end as seen from outside. Balcony styles are listed bottom floor first. Anything not listed is filled in automatically.",
+
+  "149231919": {
+    "label": "East corner building (Weizmann 98 / Bnei Dan 56)",
+    "seen": "west and north facades; south and east are inferred",
+    "ground": { "type": "pilotis", "h": 3.0, "inset": 1.0 },
+    "floors": 3, "floorH": 3.1, "parapet": 0.7,
+    "wall": "#aaa598", "stain": 1, "trim": "#c9c6ba",
+    "facades": {
+      "W": [
+        { "type": "window", "u": 2.0, "w": 1.0, "h": 1.1, "ac": true },
+        { "type": "balcony", "u0": 4.2, "u1": 13.2, "depth": 0.55,
+          "styles": ["glazed", "shutter", "glazed"], "parapet": "#d2d0c6", "divider": 8.6 },
+        { "type": "window", "u": 14.5, "w": 0.8, "h": 1.0 }
+      ],
+      "N": [
+        { "type": "window", "u": 1.4, "w": 1.0, "h": 1.2 },
+        { "type": "window", "u": 3.9, "w": 0.9, "h": 1.2, "ac": true },
+        { "type": "window", "u": 6.6, "w": 1.3, "h": 1.3, "shutter": "box", "floors": [1] },
+        { "type": "window", "u": 6.6, "w": 1.1, "h": 1.2, "floors": [0, 2] },
+        { "type": "window", "u": 9.4, "w": 0.7, "h": 0.8, "sill": 1.4 },
+        { "type": "window", "u": 12.0, "w": 1.0, "h": 1.2, "ac": true },
+        { "type": "window", "u": 14.6, "w": 1.0, "h": 1.2 }
+      ]
+    },
+    "roof": { "tanks": 4, "tankSide": "N", "penthouse": [3.2, 4.2, 2.3], "antenna": 1 },
+    "hedge": { "sides": ["N", "W"], "offset": 3.6, "h": 2.3 }
+  },
+
+  "149246158": {
+    "label": "West corner building (Weizmann 137 / Bnei Dan 52)",
+    "seen": "east, north and south facades; west is mirrored from east; the west end of the north facade is hidden by trees and mirrored",
+    "ground": { "type": "pilotis", "h": 3.0, "inset": 1.6 },
+    "floors": 3, "floorH": 3.1, "parapet": 0.6,
+    "wall": "#cfc5a9", "stain": 0.45, "trim": "#ddd5bd",
+    "facades": {
+      "E": [
+        { "type": "window", "u": 1.8, "w": 1.0, "h": 1.2 },
+        { "type": "balcony", "u0": 3.8, "u1": 9.2, "depth": 1.3,
+          "styles": ["open", "open", "glazed"], "parapet": "#ddd5bd" },
+        { "type": "window", "u": 10.3, "w": 0.7, "h": 0.9, "sill": 1.2, "ac": true },
+        { "type": "window", "u": 11.6, "w": 0.7, "h": 0.9, "sill": 1.2 },
+        { "type": "balcony", "u0": 12.6, "u1": 17.6, "depth": 1.3,
+          "styles": ["open", "glazed", "shutter"], "parapet": "#ddd5bd" },
+        { "type": "window", "u": 19.2, "w": 1.0, "h": 1.2, "ac": true },
+        { "type": "window", "u": 21.6, "w": 1.0, "h": 1.2 }
+      ],
+      "N": [
+        { "type": "balcony", "u0": 0.2, "u1": 4.3, "depth": 1.4,
+          "styles": ["open", "open", "glazed"], "rail": true },
+        { "type": "window", "u": 5.6, "w": 0.8, "h": 1.0, "ac": true },
+        { "type": "window", "u": 7.3, "w": 0.8, "h": 1.0 },
+        { "type": "balcony", "u0": 8.7, "u1": 11.3, "depth": 0.9,
+          "styles": ["glazed", "glazed", "glazed"], "parapet": "#d9c98f" },
+        { "type": "window", "u": 12.7, "w": 0.8, "h": 1.0 },
+        { "type": "window", "u": 14.4, "w": 0.8, "h": 1.0, "ac": true },
+        { "type": "balcony", "u0": 15.7, "u1": 19.8, "depth": 1.4,
+          "styles": ["open", "glazed", "open"], "rail": true }
+      ],
+      "S": [
+        { "type": "window", "u": 3.0, "w": 1.0, "h": 1.2 },
+        { "type": "window", "u": 7.0, "w": 1.0, "h": 1.2, "ac": true },
+        { "type": "window", "u": 10.0, "w": 0.7, "h": 0.9, "sill": 1.2 },
+        { "type": "window", "u": 13.0, "w": 1.0, "h": 1.2 },
+        { "type": "window", "u": 17.0, "w": 1.0, "h": 1.2, "ac": true }
+      ],
+      "W": "mirror:E"
+    },
+    "roof": { "tanks": 4, "tankSide": "S", "penthouse": [4.0, 5.0, 2.4], "antenna": 2 },
+    "hedge": { "sides": ["N", "E"], "offset": 4.0, "h": 1.6 }
+  },
+
+  "149231928": {
+    "label": "East neighbour on Bnei Dan",
+    "seen": "north facade only, at an oblique angle",
+    "ground": { "type": "pilotis", "h": 2.9, "inset": 1.0 },
+    "floors": 3, "floorH": 3.0, "parapet": 0.6,
+    "wall": "#d6d0c0", "stain": 0.4, "trim": "#e6e2d6",
+    "facades": {
+      "N": [
+        { "type": "balcony", "u0": 0.3, "u1": 12.2, "depth": 0.8,
+          "styles": ["glazed", "glazed", "glazed"], "rail": true, "divider": 6.2 }
+      ]
+    },
+    "roof": { "tanks": 3, "tankSide": "N", "penthouse": [3.0, 4.0, 2.3] },
+    "hedge": { "sides": ["N"], "offset": 3.0, "h": 1.4 }
+  },
+
+  "149232198": {
+    "label": "Second building on the east side of Weizmann",
+    "seen": "glimpsed from the roundabout only; layout is a best guess",
+    "ground": { "type": "pilotis", "h": 2.9, "inset": 1.2 },
+    "floors": 3, "floorH": 3.0, "parapet": 0.6,
+    "wall": "#e2dfd5", "stain": 0.3, "trim": "#efede6",
+    "facades": {
+      "W": [
+        { "type": "balcony", "u0": 3.0, "u1": 12.0, "depth": 1.0,
+          "styles": ["open", "glazed", "open"], "parapet": "#efede6" },
+        { "type": "window", "u": 14.2, "w": 0.8, "h": 1.0 },
+        { "type": "window", "u": 16.2, "w": 0.8, "h": 1.0, "ac": true },
+        { "type": "balcony", "u0": 18.4, "u1": 27.4, "depth": 1.0,
+          "styles": ["glazed", "open", "glazed"], "parapet": "#efede6" }
+      ]
+    },
+    "roof": { "tanks": 4, "tankSide": "E", "penthouse": [3.5, 5.0, 2.3] },
+    "hedge": { "sides": ["W"], "offset": 3.5, "h": 1.8 }
+  }
+}

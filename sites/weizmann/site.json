@@ -1,0 +1,17 @@
+{
+  "title": "Weizmann × Bnei Dan, Tel Aviv (test site)",
+  "origin": { "lat": 32.0960186, "lon": 34.7904517 },
+  "radius": 175,
+  "buildingSource": "osm",
+  "scenery": true,
+  "views": {
+    "overview": { "label": "Overview", "orbit": true, "pos": [-6, 62, -78], "target": [0, 4, 24] },
+    "roundabout": { "label": "From the roundabout", "x": -1.25, "y": -2.5, "heading": 180, "pitch": 5 },
+    "eastWest": { "label": "East corner building", "x": -6.4, "y": -8.6, "heading": 85, "pitch": 12 },
+    "eastSouth": { "label": "East building from the south", "x": 2.1, "y": -30.8, "heading": 30, "pitch": 15 },
+    "eastNorth": { "label": "East building from Bnei Dan", "x": 31.5, "y": 12.0, "heading": 215, "pitch": 14 },
+    "westEast": { "label": "West corner building", "x": -4.2, "y": -20.4, "heading": 270, "pitch": 18 },
+    "westSouth": { "label": "West building from the south", "x": -3.6, "y": -42.9, "heading": 315, "pitch": 15 },
+    "westCorner": { "label": "West building from the roundabout", "x": -1.25, "y": -2.5, "heading": 235, "pitch": 12 }
+  }
+}

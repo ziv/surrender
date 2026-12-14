@@ -1,0 +1,17 @@
+{
+  "_readme": "Position corrections for OpenStreetMap footprints, in metres (dx east, dy north). Found by taking bearings to building corners from several Street View positions and comparing them with the footprint.",
+  "shifts": [
+    {
+      "ids": [149231919, 149232198, 149232085, 149232236],
+      "dx": 1.0,
+      "dy": -3.8,
+      "why": "The east corner building (149231919), measured from four Street View positions, sits about 4 m south of its OSM footprint; the east-west correction is small and less certain. The buildings behind it in the same block are moved with it to keep the gaps; they were not measured themselves."
+    },
+    {
+      "ids": [149231928],
+      "dx": -1.0,
+      "dy": -3.8,
+      "why": "From Bnei Dan the east neighbour appears almost attached to the corner building, so the 3 m gap in OSM is narrowed to about 1 m."
+    }
+  ]
+}

@@ -1,0 +1,369 @@
+{
+  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Band headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres.",
+  "35198843": {
+    "label": "Dizengoff Center, building A (west corner)",
+    "seen": "King George side and the Dizengoff side near the junction; the far west end is not seen",
+    "style": "bands",
+    "height": 15,
+    "parapet": 0.9,
+    "wall": "#ddd5c3",
+    "stain": 0.2,
+    "bands": [
+      {
+        "y0": 0.3,
+        "y1": 4.5,
+        "material": "storefront",
+        "piers": 6,
+        "headings": [
+          10,
+          175
+        ]
+      },
+      {
+        "y0": 4.5,
+        "y1": 9.0,
+        "material": "screen",
+        "proud": 0.3,
+        "headings": [
+          10,
+          100
+        ],
+        "within": [
+          -12,
+          8,
+          34
+        ]
+      },
+      {
+        "y0": 4.5,
+        "y1": 5.5,
+        "color": "#cfc6b2",
+        "proud": 0.4,
+        "headings": [
+          100,
+          175
+        ]
+      },
+      {
+        "y0": 4.5,
+        "y1": 5.5,
+        "color": "#cfc6b2",
+        "proud": 0.4,
+        "headings": [
+          10,
+          100
+        ],
+        "outside": [
+          -12,
+          8,
+          34
+        ]
+      },
+      {
+        "y0": 6.0,
+        "y1": 8.2,
+        "material": "glass",
+        "mullions": 2.4,
+        "headings": [
+          10,
+          90
+        ],
+        "outside": [
+          -12,
+          8,
+          34
+        ]
+      },
+      {
+        "y0": 10.2,
+        "y1": 12.4,
+        "material": "glass",
+        "mullions": 2.4,
+        "headings": [
+          10,
+          90
+        ],
+        "outside": [
+          -12,
+          8,
+          34
+        ]
+      }
+    ]
+  },
+  "35199086": {
+    "label": "Dizengoff Center, building B (north corner, under the tower)",
+    "seen": "King George side, the round corner, and the Dizengoff side near the bridge",
+    "style": "bands",
+    "height": 14.8,
+    "parapet": 0.9,
+    "wall": "#ddd5c3",
+    "stain": 0.2,
+    "bands": [
+      {
+        "y0": 0.3,
+        "y1": 4.3,
+        "material": "storefront",
+        "piers": 6,
+        "headings": [
+          95,
+          275
+        ]
+      },
+      {
+        "y0": 4.3,
+        "y1": 5.5,
+        "color": "#3b3f46",
+        "proud": 0.35,
+        "headings": [
+          95,
+          200
+        ]
+      },
+      {
+        "y0": 4.3,
+        "y1": 5.4,
+        "color": "#cfc6b2",
+        "proud": 0.4,
+        "headings": [
+          200,
+          275
+        ]
+      },
+      {
+        "y0": 5.7,
+        "y1": 8.6,
+        "material": "glassBlue",
+        "mullions": 2.2,
+        "headings": [
+          95,
+          200
+        ]
+      },
+      {
+        "y0": 11.0,
+        "y1": 11.9,
+        "material": "glass",
+        "mullions": 1.6,
+        "headings": [
+          95,
+          150
+        ]
+      },
+      {
+        "y0": 6.0,
+        "y1": 8.2,
+        "material": "glass",
+        "mullions": 2.4,
+        "headings": [
+          200,
+          275
+        ]
+      },
+      {
+        "y0": 10.2,
+        "y1": 12.4,
+        "material": "glass",
+        "mullions": 2.4,
+        "headings": [
+          200,
+          275
+        ]
+      }
+    ]
+  },
+  "565009999": {
+    "label": "South bridge over Dizengoff Street",
+    "seen": "both faces: glazed walkways on two levels, advertising screens on the face towards the junction",
+    "style": "bands",
+    "base": 5.4,
+    "height": 13.4,
+    "parapet": 0.9,
+    "wall": "#d6cdb9",
+    "stain": 0.2,
+    "bands": [
+      {
+        "y0": 6.2,
+        "y1": 8.4,
+        "material": "screen",
+        "headings": [
+          90,
+          180
+        ]
+      },
+      {
+        "y0": 6.2,
+        "y1": 8.3,
+        "material": "glass",
+        "mullions": 1.8,
+        "headings": [
+          270,
+          360
+        ]
+      },
+      {
+        "y0": 9.8,
+        "y1": 12.5,
+        "material": "glassBlue",
+        "mullions": 1.8
+      }
+    ]
+  },
+  "565009998": {
+    "label": "North bridge over Dizengoff Street",
+    "seen": "not seen up close; assumed to match the south bridge",
+    "style": "bands",
+    "base": 5.4,
+    "height": 13.4,
+    "parapet": 0.9,
+    "wall": "#d6cdb9",
+    "stain": 0.2,
+    "bands": [
+      {
+        "y0": 6.2,
+        "y1": 8.3,
+        "material": "glass",
+        "mullions": 1.8
+      },
+      {
+        "y0": 9.8,
+        "y1": 12.5,
+        "material": "glassBlue",
+        "mullions": 1.8
+      }
+    ]
+  },
+  "36122": {
+    "label": "Dizengoff Tower",
+    "seen": "from three sides at a distance. The shaft reaches about 93 m (measured from two views); the surveyed 103 m is the set-back crown. The balcony pattern is a simplification of the real zigzag.",
+    "style": "tower",
+    "base": 16,
+    "floorH": 3.3,
+    "body": "#8f959b",
+    "trim": "#ecebe6",
+    "height": 93,
+    "crown": {
+      "scale": 0.68,
+      "h": 10
+    }
+  },
+  "31110": {
+    "label": "South corner: Ophir Hotel building",
+    "seen": "the face on Dizengoff Street: brown cladding, a dark glazed strip up the middle, a glazed ground floor under a concrete canopy",
+    "wall": "#94684e",
+    "stain": 0.3,
+    "auto": {
+      "w": 1.7,
+      "h": 1.5,
+      "spacing": 4.2,
+      "frame": "#2a2c2e",
+      "shutterP": 0,
+      "acP": 0,
+      "noBalcony": true
+    },
+    "roof": {
+      "antenna": 3
+    },
+    "strips": [
+      {
+        "headings": [
+          0,
+          40
+        ],
+        "at": 0.5,
+        "w": 2.2,
+        "minL": 5,
+        "material": "glassBlue"
+      }
+    ],
+    "awning": "#a9a498",
+    "sign": "#8f887a",
+    "door": false
+  },
+  "31497": {
+    "label": "East corner: Bauhaus building with the round corner",
+    "seen": "the corner and the face on Dizengoff Street",
+    "wall": "#dccfab",
+    "stain": 0.35,
+    "auto": {
+      "w": 1.0,
+      "h": 1.2,
+      "spacing": 4.2,
+      "shutter": "#b99b6b",
+      "shutterP": 0.75,
+      "acP": 0.1,
+      "noBalcony": true
+    },
+    "roof": {},
+    "shops": false,
+    "ribbons": [
+      {
+        "headings": [
+          215,
+          330
+        ],
+        "from": 1,
+        "sill": 1.3,
+        "h": 0.9
+      }
+    ]
+  },
+  "36744": {
+    "label": "Second building on Dizengoff, east side",
+    "seen": "at an angle from the junction and along Dizengoff: white, on columns, behind a low planted garden wall",
+    "wall": "#eceae4",
+    "stain": 0.25,
+    "hedge": {
+      "sides": [
+        "S"
+      ],
+      "offset": 3.2,
+      "h": 1.2
+    }
+  },
+  "36119": {
+    "label": "Office tower at the west end of the Center",
+    "seen": "from the junction, at a distance: blue glass with pale floor bands",
+    "style": "bands",
+    "height": 66,
+    "parapet": 1.5,
+    "wallMaterial": "glassBlue",
+    "repeat": {
+      "from": 3.4,
+      "every": 3.8,
+      "h": 0.9,
+      "color": "#b9c4cc",
+      "proud": 0.08
+    }
+  },
+  "31614": {
+    "label": "King George 48, the former Maxim cinema (record shop on the ground floor)",
+    "seen": "the face on King George Street and the north side: white, a regular grid of square windows, black awnings over the ground floor",
+    "wall": "#e8e5dd",
+    "stain": 0.25,
+    "auto": {
+      "w": 1.5,
+      "h": 1.5,
+      "spacing": 3.3,
+      "frame": "#3a4450",
+      "shutterP": 0,
+      "acP": 0.1,
+      "noBalcony": true
+    },
+    "awning": "#1d1e20",
+    "sign": "#e8e5dd"
+  },
+  "31493": {
+    "label": "Third building on Dizengoff, east side",
+    "seen": "from Dizengoff 43, at a distance: white with long balconies, garden wall along the pavement",
+    "wall": "#ebe8e0",
+    "stain": 0.25,
+    "hedge": {
+      "sides": [
+        "S"
+      ],
+      "offset": 3.0,
+      "h": 1.2
+    }
+  }
+}
