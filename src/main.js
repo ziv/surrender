@@ -45,6 +45,22 @@ sun.shadow.normalBias = 0.06;
 Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, near: 10, far: 500 });
 scene.add(sun);
 
+// The panel folds down to its title bar. On a phone it starts folded and folds again once a
+// view is picked, so that it never covers the model.
+const panel = document.getElementById('panel');
+const panelToggle = document.getElementById('panel-toggle');
+const smallScreen = window.matchMedia('(max-width: 640px)');
+function setPanelOpen(open) {
+  if (!panelToggle) return; // an older copy of the page, still in a browser's cache, has no button
+  const label = open ? 'Hide the panel' : 'Show the views and export';
+  panel.classList.toggle('collapsed', !open);
+  panelToggle.setAttribute('aria-expanded', String(open));
+  panelToggle.setAttribute('aria-label', label);
+  panelToggle.title = label;
+}
+if (panelToggle) panelToggle.addEventListener('click', () => setPanelOpen(panel.classList.contains('collapsed')));
+setPanelOpen(!smallScreen.matches);
+
 let views = {};
 let terrain = makeTerrain(null);
 
@@ -184,10 +200,13 @@ async function start() {
     const btn = document.createElement('button');
     btn.textContent = v.label;
     btn.dataset.view = key;
-    btn.addEventListener('click', () => setView(key));
+    btn.addEventListener('click', () => {
+      setView(key);
+      if (smallScreen.matches) setPanelOpen(false);
+    });
     bar.appendChild(btn);
   }
-  if (params.get('ui') === '0') document.getElementById('panel').style.display = 'none';
+  if (params.get('ui') === '0') panel.style.display = 'none';
 
   resize();
   setView(params.get('view') || 'overview');
