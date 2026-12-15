@@ -1,5 +1,5 @@
 {
-  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres, and to facades of at least minL metres. Band types: plain (a colour or material), 'portholes' (eight-sided windows every so many metres), 'boards' (blank advertising panels), 'planting' (greenery on a roof edge). For ordinary buildings: 'balconies' places balcony stacks on the facades with the given headings, from/to being fractions of the facade's length counted left to right as seen from the street; round ('start', 'end' or 'both') rounds the front corners. 'curtain' glazes a whole face. 'shopHeadings' says which faces have shops when the map data is wrong; shops: false removes them. 'hedge' is a garden wall with planting in front of the longest facade on the given sides.",
+  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres, and to facades of at least minL metres. Band types: plain (a colour or material), 'portholes' (eight-sided windows every so many metres), 'boards' (blank advertising panels), 'planting' (greenery on a roof edge). For ordinary buildings: 'balconies' places balcony stacks on the facades with the given headings, from/to being fractions of the facade's length counted left to right as seen from the street; round ('start', 'end' or 'both') rounds the front corners. 'curtain' glazes a whole face. 'shopHeadings' says which faces have shops when the map data is wrong; shops: false removes them. 'hedge' is a garden wall with planting in front of the longest facade on the given sides. 'shopfronts' describes the shops on the facades with the given headings: 'units' lists them left to right as seen from the street, each with a width 'w' in metres (units without one share what is left), a 'kind' ('shop' glazed, 'open' counter front, 'entrance' door to the flats, 'wall'), 'fascia' and 'frame' colours, 'glassTop' (height where the glazing ends and the fascia begins), 'door' ('left', 'centre', 'right', 'none') and 'awning' (false, a colour, or {type: 'slope' or 'flat', color, stripe, depth, drop}). Keys given beside 'units' apply to every unit; anything left out is chosen by chance. A band of type 'shops' on a banded building is a row of shop bays ('bay' metres wide) that opens into an entrance wherever OpenStreetMap maps a gate.",
   "35198843": {
     "label": "Dizengoff Center, building A (west corner)",
     "seen": "King George side and the Dizengoff side as far as the first bridge and a little beyond; the far west end is not seen",
@@ -12,12 +12,12 @@
       {
         "y0": 0.3,
         "y1": 4.5,
-        "material": "storefront",
-        "piers": 6,
         "headings": [
           10,
           175
-        ]
+        ],
+        "type": "shops",
+        "bay": 6
       },
       {
         "y0": 4.5,
@@ -108,12 +108,12 @@
       {
         "y0": 0.3,
         "y1": 4.3,
-        "material": "storefront",
-        "piers": 6,
         "headings": [
           95,
           275
-        ]
+        ],
+        "type": "shops",
+        "bay": 6
       },
       {
         "y0": 4.3,
@@ -294,8 +294,12 @@
         "material": "glassBlue"
       }
     ],
-    "awning": "#a9a498",
-    "sign": "#8f887a",
+    "awning": {
+      "type": "flat",
+      "color": "#2b2d30",
+      "depth": 0.9
+    },
+    "sign": "#2b2d30",
     "door": false,
     "curtain": [
       {
@@ -307,6 +311,14 @@
         "from": 1,
         "material": "storefront",
         "mullions": 1.4
+      }
+    ],
+    "shopfronts": [
+      {
+        "kind": "shop",
+        "frame": "#2b2d30",
+        "bay": 3.4,
+        "lobby": false
       }
     ]
   },
@@ -335,6 +347,20 @@
         "from": 1,
         "sill": 1.3,
         "h": 0.9
+      }
+    ],
+    "sign": "#2b2d30",
+    "awning": {
+      "type": "flat",
+      "color": "#cfc7b4",
+      "depth": 0.9
+    },
+    "shopfronts": [
+      {
+        "kind": "shop",
+        "frame": "#2b2d30",
+        "bay": 3.4,
+        "lobby": false
       }
     ]
   },
@@ -368,7 +394,7 @@
   },
   "31614": {
     "label": "King George 48, the former Maxim cinema (record shop on the ground floor)",
-    "seen": "the face on King George Street and the north side: white, a regular grid of square windows, black awnings over the ground floor",
+    "seen": "the face on King George Street and the north side: white, a regular grid of square windows, black awnings over the ground floor Ground floor on King George: three deep black fabric awnings over the cafe and record shop at the north end, then the steps to the building's door; the south end is not seen.",
     "wall": "#e8e5dd",
     "stain": 0.25,
     "auto": {
@@ -381,7 +407,56 @@
       "noBalcony": true
     },
     "awning": "#1d1e20",
-    "sign": "#e8e5dd"
+    "sign": "#e8e5dd",
+    "shopfronts": [
+      {
+        "headings": [
+          280,
+          320
+        ],
+        "units": [
+          {
+            "w": 3.1,
+            "kind": "open",
+            "awning": {
+              "color": "#1d1e20",
+              "depth": 2.4,
+              "drop": 0.8,
+              "valance": 0.3
+            },
+            "door": "left"
+          },
+          {
+            "w": 3.1,
+            "kind": "shop",
+            "awning": {
+              "color": "#1d1e20",
+              "depth": 2.4,
+              "drop": 0.8,
+              "valance": 0.3
+            },
+            "frame": "#2b2d30"
+          },
+          {
+            "w": 3.1,
+            "kind": "shop",
+            "awning": {
+              "color": "#1d1e20",
+              "depth": 2.4,
+              "drop": 0.8,
+              "valance": 0.3
+            },
+            "frame": "#2b2d30"
+          },
+          {
+            "w": 3.0,
+            "kind": "entrance"
+          },
+          {},
+          {}
+        ]
+      }
+    ]
   },
   "31493": {
     "label": "Third building on Dizengoff, east side",
@@ -605,7 +680,7 @@
   },
   "31617": {
     "label": "King George 53: white building with the bakery on the ground floor",
-    "seen": "the face on King George Street: white, black shop fascias with pale striped awnings, a railed balcony, a glazed room set back on the roof; three storeys, lower than the surveyed height, which takes in the roof room",
+    "seen": "the face on King George Street: white, black shop fascias with pale striped awnings, a railed balcony, a glazed room set back on the roof; three storeys, lower than the surveyed height, which takes in the roof room Ground floor (2019 image): two shops under black cladding, each with a black-and-white striped awning; the left one open to the street with a counter, the right one a glazed display.",
     "wall": "#e9e6de",
     "stain": 0.25,
     "sign": "#1b1c1e",
@@ -638,7 +713,49 @@
       ]
     },
     "floors": 3,
-    "floorH": 3.9
+    "floorH": 3.9,
+    "shopHeadings": [
+      100,
+      130
+    ],
+    "shopfronts": [
+      {
+        "headings": [
+          100,
+          130
+        ],
+        "glassTop": 2.75,
+        "fascia": "#1b1c1e",
+        "units": [
+          {
+            "w": 5.3,
+            "kind": "open",
+            "awning": {
+              "color": "#1d1e20",
+              "stripe": "#ece8de",
+              "depth": 1.5,
+              "drop": 0.35,
+              "valance": 0.22
+            },
+            "counter": "#3a2f28",
+            "door": "left"
+          },
+          {
+            "kind": "shop",
+            "awning": {
+              "color": "#1d1e20",
+              "stripe": "#ece8de",
+              "depth": 1.5,
+              "drop": 0.35,
+              "valance": 0.22
+            },
+            "frame": "#1b1c1e",
+            "door": "none",
+            "riser": 1.0
+          }
+        ]
+      }
+    ]
   },
   "36117": {
     "label": "King George 51a: exchange kiosk in the gap between two buildings",
@@ -652,11 +769,29 @@
     "door": false,
     "sign": "#2456a6",
     "awning": "#2456a6",
-    "roof": {}
+    "roof": {},
+    "shopfronts": [
+      {
+        "units": [
+          {
+            "kind": "shop",
+            "fascia": "#2456a6",
+            "frame": "#2456a6",
+            "door": "right",
+            "riser": 1.0,
+            "awning": {
+              "type": "flat",
+              "color": "#2456a6",
+              "depth": 1.1
+            }
+          }
+        ]
+      }
+    ]
   },
   "31608": {
     "label": "King George 51: beige building with stacked balconies",
-    "seen": "the face on King George Street: beige, solid-fronted balconies one above the other, dark-framed bay windows, a grey shop sign",
+    "seen": "the face on King George Street: beige, solid-fronted balconies one above the other, dark-framed bay windows, a grey shop sign Ground floor: a wide glazed shop under a tall grey fascia, and a narrow open-fronted one under a tan awning next to the kiosk.",
     "wall": "#c4b596",
     "stain": 0.4,
     "sign": "#5b5d60",
@@ -692,6 +827,36 @@
         "depth": 1.0,
         "style": "glazed",
         "parapet": "#cbbd9f"
+      }
+    ],
+    "shopfronts": [
+      {
+        "headings": [
+          100,
+          130
+        ],
+        "minL": 8,
+        "units": [
+          {
+            "w": 6.0,
+            "kind": "shop",
+            "fascia": "#5b5d60",
+            "glassTop": 2.3,
+            "frame": "#2b2d30",
+            "door": "right",
+            "awning": false
+          },
+          {
+            "kind": "open",
+            "fascia": "#e6e0cf",
+            "awning": {
+              "color": "#a58a5c",
+              "depth": 1.4,
+              "drop": 0.5
+            },
+            "door": "left"
+          }
+        ]
       }
     ]
   },
@@ -777,7 +942,39 @@
       ],
       "tanks": 2,
       "tankSide": "E"
-    }
+    },
+    "shopfronts": [
+      {
+        "headings": [
+          280,
+          310
+        ],
+        "minL": 10,
+        "units": [
+          {
+            "kind": "shop",
+            "fascia": "#a8282a",
+            "frame": "#a8282a",
+            "awning": false,
+            "door": "none"
+          },
+          {
+            "kind": "shop",
+            "fascia": "#a8282a",
+            "frame": "#a8282a",
+            "awning": false,
+            "door": "centre"
+          },
+          {
+            "kind": "shop",
+            "fascia": "#a8282a",
+            "frame": "#a8282a",
+            "awning": false,
+            "door": "none"
+          }
+        ]
+      }
+    ]
   },
   "31512": {
     "label": "King George 58: plain beige building of the 1930s",
@@ -808,7 +1005,7 @@
   },
   "31520": {
     "label": "King George 60: tan building with glazed bays",
-    "seen": "the face on King George Street: tan, balconies closed in with dark-framed glazing on every floor",
+    "seen": "the face on King George Street: tan, balconies closed in with dark-framed glazing on every floor Ground floor: an open-fronted grocery under two black-and-white striped awnings.",
     "wall": "#c6b898",
     "stain": 0.35,
     "auto": {
@@ -831,11 +1028,44 @@
         "depth": 1.0,
         "style": "glazed"
       }
+    ],
+    "shopfronts": [
+      {
+        "headings": [
+          280,
+          310
+        ],
+        "minL": 6,
+        "units": [
+          {
+            "kind": "open",
+            "fascia": "#26272a",
+            "awning": {
+              "color": "#1d1e20",
+              "stripe": "#ece8de",
+              "depth": 1.8,
+              "drop": 0.6
+            },
+            "door": "left"
+          },
+          {
+            "kind": "open",
+            "fascia": "#26272a",
+            "awning": {
+              "color": "#1d1e20",
+              "stripe": "#ece8de",
+              "depth": 1.8,
+              "drop": 0.6
+            },
+            "door": "right"
+          }
+        ]
+      }
     ]
   },
   "31527": {
     "label": "King George 62: beige building with a health-food shop",
-    "seen": "the face on King George Street, in shade: beige, solid-fronted balconies partly closed in, a pale shop sign",
+    "seen": "the face on King George Street, in shade: beige, solid-fronted balconies partly closed in, a pale shop sign Ground floor: two glazed shops under flat fascias, a purple one and a wider white one.",
     "wall": "#d1c4a5",
     "stain": 0.35,
     "sign": "#e9e6dc",
@@ -863,6 +1093,30 @@
           "glazed",
           "glazed",
           "open"
+        ]
+      }
+    ],
+    "shopfronts": [
+      {
+        "headings": [
+          280,
+          310
+        ],
+        "minL": 6,
+        "units": [
+          {
+            "w": 3.5,
+            "kind": "shop",
+            "fascia": "#5a2f72",
+            "awning": false,
+            "door": "right"
+          },
+          {
+            "kind": "shop",
+            "fascia": "#e9e6dc",
+            "awning": false,
+            "door": "centre"
+          }
         ]
       }
     ]

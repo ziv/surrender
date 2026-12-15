@@ -268,3 +268,23 @@ export function centroid(pts) {
   for (const p of pts) { x += p[0]; y += p[1]; }
   return [x / pts.length, y / pts.length];
 }
+
+export function darken(color, k) {
+  return '#' + new THREE.Color(color).multiplyScalar(k).getHexString();
+}
+
+export function pick(list, rand) {
+  return list[Math.floor(rand() * list.length)];
+}
+
+/** Compass heading (degrees clockwise from north) that a facade faces. */
+export function headingOf(f) {
+  return (THREE.MathUtils.radToDeg(Math.atan2(f.n[0], f.n[1])) + 360) % 360;
+}
+
+/** Whether a facade faces a direction within [from, to] degrees; the range may wrap past north. */
+export function inHeadings(f, range) {
+  if (!range) return true;
+  const h = headingOf(f);
+  return range[0] <= range[1] ? h >= range[0] && h <= range[1] : h >= range[0] || h <= range[1];
+}

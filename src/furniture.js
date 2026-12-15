@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { frameOf, fgeom } from './util.js';
-import { shopSignBand } from './building.js';
+import { shopSignBand, shopfrontOf } from './building.js';
+import { unitSignBand } from './shopfront.js';
 import { PLATES, plateFace, nameSign } from './signs.js';
 import { PAVE } from './ground.js';
 
@@ -150,6 +151,48 @@ function nearestWall(walls, sign) {
   return best;
 }
 
+const PALETTE = [['#f4f3ef', '#26272a'], ['#26272a', '#ece9e1'], ['#f4f3ef', '#6e2a2a'], ['#f4f3ef', '#2f4a5a'], ['#f4f3ef', '#3f4a3a']];
+
+/** Light or dark lettering, whichever reads on the background. */
+function contrast(bg) {
+  const c = new THREE.Color(bg);
+  return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > 0.25 ? '#26272a' : '#f4f3ef';
+}
+
+/** A flat sign on a facade: a thin board with its face on the front. */
+function plateOn(B, M, f, face, bg, u, y0, w, h, z) {
+  fgeom(B, M.solid(bg), f, box(w, h, 0.05, u, y0 + h / 2, z + 0.025));
+  const front = new THREE.PlaneGeometry(w - 0.02, h - 0.02);
+  front.translate(u, y0 + h / 2, z + 0.055);
+  fgeom(B, face, f, front);
+}
+
+/**
+ * Works out, before anything is built, which wall each shop name and each mapped gate
+ * belongs to. Buildings need to know: a shop takes the colour of its sign, and a mall
+ * opens where a gate is.
+ */
+export function assignFronts(data, specs) {
+  const walls = [];
+  for (const b of data.buildings) {
+    const spec = specs[String(b.id)];
+    if (b.part && !spec) continue;
+    b.pts.forEach((p, k) => {
+      const f = frameOf(p, b.pts[(k + 1) % b.pts.length]);
+      if (f.L >= 1.6) walls.push({ b, spec, f, k, raised: !!(spec && spec.base) });
+    });
+  }
+  for (const sign of data.shopSigns || []) {
+    sign.hit = nearestWall(walls, sign);
+    if (sign.hit && sign.y0 === undefined) (sign.hit.wall.b.shopNames ||= []).push({ k: sign.hit.wall.k, u: sign.hit.u, sign });
+  }
+  const mall = walls.filter((w) => w.spec && w.spec.style === 'bands' && !w.raised);
+  for (const gate of data.entrances || []) {
+    gate.hit = nearestWall(mall, gate);
+    if (gate.hit) (gate.hit.wall.b.gates ||= []).push(gate);
+  }
+}
+
 export function buildFurniture(B, M, data, specs) {
   (data.furniture || []).forEach((f, i) => {
     const name = `${f.kind}_${String(i + 1).padStart(3, '0')}`;
@@ -171,40 +214,54 @@ export function buildFurniture(B, M, data, specs) {
     signPost(B, M, s);
   });
 
-  // Shop names, each on the sign band of the wall it stands at.
-  const walls = [];
-  for (const b of data.buildings) {
-    const spec = specs[String(b.id)];
-    if (b.part && !spec) continue;
-    b.pts.forEach((p, k) => {
-      const f = frameOf(p, b.pts[(k + 1) % b.pts.length]);
-      if (f.L >= 1.6) walls.push({ b, spec, f, k, raised: !!(spec && spec.base) });
-    });
-  }
-  const used = new Map();
-  const palette = [['#f4f3ef', '#26272a'], ['#26272a', '#ece9e1'], ['#f4f3ef', '#6e2a2a'], ['#f4f3ef', '#2f4a5a'], ['#f4f3ef', '#3f4a3a']];
+  // Shop names. On an ordinary building the name fills the fascia of the shop it stands at;
+  // elsewhere it is a plate on the building's sign band.
+  const used = new Set();
+  const spans = new Map();
   (data.shopSigns || []).forEach((sign, i) => {
-    const hit = nearestWall(walls, sign);
+    const hit = sign.hit;
     if (!hit) return;
     const { b, spec, f, k } = hit.wall;
-    const band = shopSignBand(b, spec);
-    const h = sign.h || band.y1 - band.y0;
-    const y0 = sign.y0 ?? band.y0;
-    // Colours seen in Street View where there are any; otherwise one of a few plain pairs.
-    const [fg, bg] = sign.fg ? [sign.fg, sign.bg] : palette[(i * 7 + sign.text.length) % palette.length];
-    const { material, width } = nameSign(sign.text, fg, bg, h, sign.w || Math.min(f.L - 0.5, 6.5), sign.w || 1.4);
-    const u = Math.max(width / 2 + 0.2, Math.min(f.L - width / 2 - 0.2, hit.u));
-    const key = `${b.id}/${k}`;
-    const spans = used.get(key) || [];
-    if (spans.some(([a, c]) => u - width / 2 < c + 0.2 && u + width / 2 > a - 0.2)) return; // no room beside another sign
-    spans.push([u - width / 2, u + width / 2]);
-    used.set(key, spans);
-
+    const units = sign.y0 === undefined ? shopfrontOf(b, spec, k) : null;
+    let plate;
+    if (units) {
+      const shops = units.map((unit, n) => ({ unit, n })).filter(({ unit }) => unit.kind === 'shop' || unit.kind === 'open');
+      const at = (unit) => (hit.u < unit.u0 ? unit.u0 - hit.u : hit.u > unit.u1 ? hit.u - unit.u1 : 0);
+      const best = shops.filter(({ n }) => !used.has(`${b.id}/${k}/${n}`)).sort((p, q) => at(p.unit) - at(q.unit))[0];
+      if (!best || at(best.unit) > 3) return; // no free shop near it
+      used.add(`${b.id}/${k}/${best.n}`);
+      const { unit } = best;
+      const band = unitSignBand(unit);
+      const bg = unit.fascia;
+      plate = { u: (unit.u0 + unit.u1) / 2, w: unit.u1 - unit.u0 - 0.1, y0: band.y0, h: band.h, z: 0.165, bg, fg: sign.fg && sign.bg === bg ? sign.fg : contrast(bg) };
+    } else {
+      const band = shopSignBand(b, spec);
+      const h = sign.h || band.y1 - band.y0;
+      // Colours seen in Street View where there are any; otherwise one of a few plain pairs.
+      const [fg, bg] = sign.fg ? [sign.fg, sign.bg] : PALETTE[(i * 7 + sign.text.length) % PALETTE.length];
+      plate = { h, y0: sign.y0 ?? band.y0, z: band.proud, fg, bg, max: sign.w || Math.min(f.L - 0.5, 6.5), min: sign.w || 1.4 };
+    }
+    const { material, width } = nameSign(sign.text, plate.fg, plate.bg, plate.h, plate.w || plate.max, plate.w || plate.min);
+    const u = plate.u ?? Math.max(width / 2 + 0.2, Math.min(f.L - width / 2 - 0.2, hit.u));
+    if (!units) {
+      const key = `${b.id}/${k}`;
+      const taken = spans.get(key) || [];
+      if (taken.some(([a, c]) => u - width / 2 < c + 0.2 && u + width / 2 > a - 0.2)) return; // no room beside another sign
+      taken.push([u - width / 2, u + width / 2]);
+      spans.set(key, taken);
+    }
     B.group(`shop_signs/sign_${String(i + 1).padStart(3, '0')}`, { name: sign.text, source: sign.src });
     B.raise(b.z || 0);
-    fgeom(B, M.solid(bg), f, box(width, h, 0.05, u, y0 + h / 2, band.proud + 0.025));
-    const front = new THREE.PlaneGeometry(width - 0.02, h - 0.02);
-    front.translate(u, y0 + h / 2, band.proud + 0.055);
-    fgeom(B, material, f, front);
+    plateOn(B, M, f, material, plate.bg, u, plate.y0, width, plate.h, plate.z);
+  });
+
+  // The name of each mapped gate, over its doors.
+  (data.entrances || []).forEach((gate, i) => {
+    if (!gate.hit || !gate.name) return;
+    const { b, f } = gate.hit.wall;
+    const { material, width } = nameSign(gate.name, '#f4f3ef', '#2f3338', 0.42, 2.4, 1.3);
+    B.group(`signs/gate_${String(i + 1).padStart(2, '0')}`, { name: gate.name, source: gate.src });
+    B.raise(b.z || 0);
+    plateOn(B, M, f, material, '#2f3338', Math.max(width / 2, Math.min(f.L - width / 2, gate.hit.u)), 3.36, width, 0.42, 0.3);
   });
 }

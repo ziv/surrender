@@ -4,7 +4,7 @@ import { Batcher } from './util.js';
 import { createMaterials } from './materials.js';
 import { buildBuilding } from './building.js';
 import { buildGround } from './ground.js';
-import { buildFurniture } from './furniture.js';
+import { buildFurniture, assignFronts } from './furniture.js';
 import { makeTerrain } from './terrain.js';
 import { exportGLTF, download } from './export.js';
 
@@ -146,6 +146,7 @@ async function start() {
     const module = await import(`../${SITE_DIR}/scenery.js`);
     module.default(B, M, data, site);
   }
+  assignFronts(data, specs);
   for (const b of data.buildings) {
     const spec = specs[String(b.id)];
     const surveyed = site.buildingSource === 'city' && !(b.part && !b.height);

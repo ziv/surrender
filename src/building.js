@@ -1,10 +1,9 @@
 import * as THREE from 'three';
-import { frameOf, fbox, fgeom, prism, flat, offsetPolygon, centroid, rng } from './util.js';
+import { frameOf, fbox, fgeom, prism, flat, offsetPolygon, centroid, rng, darken, pick, inHeadings } from './util.js';
+import { shopUnits, drawShopfront, mallShops, doorFittings } from './shopfront.js';
 import { tree } from './props.js';
 
 const AUTO_COLORS = ['#e4e1d8', '#dcd8cc', '#d3cdbd', '#e9e6dd', '#cfc9b8', '#d9d2c2', '#c9c4b6', '#e0d6c0'];
-const SIGN_COLORS = ['#3a3f45', '#7b2d2a', '#2f4a5a', '#ece8de', '#4a5a3a', '#c9a13b', '#22262b'];
-const AWNING_COLORS = ['#7b2d2a', '#2f4a5a', '#3f4a3a', '#b9b2a2', '#c9a13b'];
 
 function polygonArea(pts) {
   let a = 0;
@@ -16,24 +15,6 @@ function polygonArea(pts) {
   return Math.abs(a) / 2;
 }
 
-function darken(color, k) {
-  return '#' + new THREE.Color(color).multiplyScalar(k).getHexString();
-}
-
-function pick(list, rand) {
-  return list[Math.floor(rand() * list.length)];
-}
-
-/** Compass heading (degrees clockwise from north) that a facade faces. */
-function headingOf(f) {
-  return (THREE.MathUtils.radToDeg(Math.atan2(f.n[0], f.n[1])) + 360) % 360;
-}
-
-function inHeadings(f, range) {
-  if (!range) return true;
-  const h = headingOf(f);
-  return range[0] <= range[1] ? h >= range[0] && h <= range[1] : h >= range[0] || h <= range[1];
-}
 
 /** Spec for a building nobody has looked at, from whatever the data source knows about it. */
 function autoSpec(b, rand) {
@@ -311,23 +292,14 @@ function balcony(B, M, f, s, el, rand, firstFloor) {
   if (from < s.floors) balconySlab(B, trim, f, p, top - 0.14, top + 0.06, 0.06);
 }
 
-/** Ground-floor shop: glazing between piers, a sign band and sometimes an awning. */
-function shopfront(B, M, f, s, wallMat, rand) {
-  const h = Math.min(s.floorH, 3.8);
-  const glassTop = h - 0.8;
-  fbox(B, M.storefront, f, 0.25, f.L - 0.25, 0.3, glassTop, 0, 0.05);
-  const bays = Math.max(1, Math.round(f.L / 4));
-  for (let k = 0; k <= bays; k++) {
-    const u = (k * f.L) / bays;
-    fbox(B, wallMat, f, Math.max(0, u - 0.22), Math.min(f.L, u + 0.22), 0, glassTop, 0, 0.12);
-  }
-  const sign = pick(SIGN_COLORS, rand);
-  const awning = pick(AWNING_COLORS, rand);
-  const wantAwning = rand() < 0.5;
-  fbox(B, M.solid(s.sign || sign), f, 0.1, f.L - 0.1, glassTop, h - 0.15, 0, 0.16);
-  if (s.awning || (s.awning !== false && wantAwning)) {
-    fbox(B, M.solid(typeof s.awning === 'string' ? s.awning : awning), f, 0.3, f.L - 0.3, glassTop - 0.1, glassTop, 0, 1.3);
-  }
+/** Ground-floor shops along facade `i`; see shopfront.js. */
+function shopfront(B, M, b, f, i, s, wallMat, rand) {
+  // Three draws the first, plainer shopfront made here: kept so that roofs and gardens,
+  // which draw from the same sequence afterwards, stay as they were.
+  rand();
+  rand();
+  rand();
+  drawShopfront(B, M, f, s, wallMat, shopUnits(b, s, i, f));
 }
 
 /** Front door with a canopy and a step, at distance u along the facade. */
@@ -337,6 +309,7 @@ function entrance(B, M, f, s, u, gap = 0) {
   fbox(B, M.storefront, f, u - 0.65, u + 0.65, 0.15, 2.35, 0, 0.07);
   fbox(B, M.frame, f, u - 0.03, u + 0.03, 0.15, 2.35, 0, 0.09);
   fbox(B, trim, f, u - 1.1, u + 1.1, 2.55, 2.67, 0, 1.0);
+  doorFittings(B, M, f, u + 0.9, u - 1.06);
   fbox(B, M.stone, f, u - 0.95, u + 0.95, -gap - (gap ? 0.2 : 0), 0.3, 0, 0.75);
   // Steps down to the pavement where it lies below the floor.
   const steps = Math.min(8, Math.ceil((gap - 0.05) / 0.17));
@@ -398,7 +371,7 @@ function roofItems(B, M, b, s, frames, longest, wallMat, rand) {
   }
 }
 
-function hedge(B, M, b, s, longest, rand) {
+function hedge(B, M, b, s, longest, rand, door) {
   const { sides, offset: o, h } = s.hedge;
   const wall = s.hedge.wall ?? 0.55; // height of the garden wall above the building's floor
   const lift = wall - 0.55;
@@ -410,14 +383,24 @@ function hedge(B, M, b, s, longest, rand) {
     for (let u = -o; u <= f.L + o; u += 2) {
       foot = Math.max(foot, gapBelow(B, b, f.a[0] + f.t[0] * u + f.n[0] * (o + 0.2), f.a[1] + f.t[1] * u + f.n[1] * (o + 0.2)));
     }
-    fbox(B, M.stone, f, -o, f.L + o, -foot - (foot ? 0.2 : 0), wall, o - 0.2, o + 0.2);
-    fbox(B, M.hedge, f, -o, f.L + o, 0.4 + lift, h + lift, o - 1.3, o - 0.15);
+    // Where the front door is on this side, the wall opens for a gateway and a path leads in.
+    const gate = door && door.f === f ? door.u : null;
+    const under = -foot - (foot ? 0.2 : 0);
+    for (const [u0, u1] of gate === null ? [[-o, f.L + o]] : [[-o, gate - 0.8], [gate + 0.8, f.L + o]]) {
+      fbox(B, M.stone, f, u0, u1, under, wall, o - 0.2, o + 0.2);
+      fbox(B, M.hedge, f, u0, u1, 0.4 + lift, h + lift, o - 1.3, o - 0.15);
+    }
+    if (gate !== null) {
+      for (const u of [gate - 0.98, gate + 0.8]) fbox(B, M.stone, f, u, u + 0.18, under, wall + 0.5, o - 0.24, o + 0.24);
+      const steps = Math.max(0, Math.min(8, Math.ceil((door.gap - 0.05) / 0.17)));
+      fbox(B, M.stone, f, gate - 0.8, gate + 0.8, -door.gap - 0.2, -door.gap + 0.04, 0.75 + steps * 0.3, o + 0.2);
+    }
     // Rounded clumps so the hedge line is not a straight box.
     for (let u = -o + 0.6; u < f.L + o - 0.4; u += 1.3 + rand() * 0.9) {
       const g = new THREE.IcosahedronGeometry(0.75 + rand() * 0.45, 1);
       g.scale(1, 0.8, 1);
       g.translate(u, h + lift - 0.25 + rand() * 0.35, o - 0.75);
-      fgeom(B, M.hedge, f, g);
+      if (gate === null || Math.abs(u - gate) > 1.5) fgeom(B, M.hedge, f, g);
     }
     // Garden trees between the hedge and the facade.
     const trees = Math.max(1, Math.floor(f.L / 12));
@@ -429,7 +412,8 @@ function hedge(B, M, b, s, longest, rand) {
       // Garden trees grow from the ground itself, not from the building's floor level.
       const place = B.place;
       B.stand(x, y);
-      tree(B, M, x, y, 5 + rand() * 3, 1.2 + rand() * 0.6, rand);
+      const clear = gate === null || Math.abs(u - gate) > 2;
+      tree(clear ? B : { add() {} }, M, x, y, 5 + rand() * 3, 1.2 + rand() * 0.6, rand);
       B.place = place;
     }
   }
@@ -485,6 +469,10 @@ function buildBanded(B, M, b, s) {
       if (band.within && !near(f, band.within)) continue;
       if (band.outside && near(f, band.outside)) continue;
       if (band.minL && f.L < band.minL) continue;
+      if (band.type === 'shops') {
+        mallShops(B, M, f, b, band, wallMat, frames.indexOf(f), b.gates || []);
+        continue;
+      }
       if (band.type === 'portholes') {
         // A row of eight-sided windows in an otherwise blank wall.
         const n = Math.floor(f.L / band.every);
@@ -599,6 +587,23 @@ function gapBelow(B, b, x, y) {
   return Math.max(0, (b.z || 0) - B.ground(x, y));
 }
 
+/** Which facades have shops: where the map data puts them, unless the spec names them by heading. */
+function shopEdgesOf(b, s, frames) {
+  // `shops: true` keeps them on a single-storey building, `shops: false` drops them all.
+  if (s.shops === false || s.ground.type !== 'solid' || !(s.floors > 1 || s.shops === true)) return [];
+  return s.shopHeadings
+    ? frames.map((f, i) => (inHeadings(f, s.shopHeadings) && f.L > 2.5 ? i : -1)).filter((i) => i >= 0)
+    : b.shopEdges || [];
+}
+
+/** The shop units on facade `k` of a building, or null if that facade has no shops. */
+export function shopfrontOf(b, spec, k) {
+  if ((b.part && !spec) || (spec && (spec.style === 'bands' || spec.style === 'tower'))) return null;
+  const s = { ...autoSpec(b, rng(b.id)), ...(spec || {}) };
+  const frames = b.pts.map((p, i) => frameOf(p, b.pts[(i + 1) % b.pts.length]));
+  return shopEdgesOf(b, s, frames).includes(k) ? shopUnits(b, s, k, frames[k]) : null;
+}
+
 /** Where a shop's name goes on a building: the height range of its sign band and how far it stands off the wall. */
 export function shopSignBand(b, spec) {
   if (spec && spec.style === 'bands') return { y0: 4.62, y1: 5.3, proud: 0.47 };
@@ -647,18 +652,14 @@ export function buildBuilding(B, M, b, spec) {
   }
   flat(B, M.roof, b.pts, top + 0.02);
 
-  // Shops are where the map data puts them, unless a spec names the facades by heading.
-  // `shops: true` keeps them on a single-storey building, `shops: false` drops them all.
-  let shops = [];
-  if (s.shops !== false && s.ground.type === 'solid' && (s.floors > 1 || s.shops === true)) {
-    shops = s.shopHeadings
-      ? frames.map((f, i) => (inHeadings(f, s.shopHeadings) && f.L > 2.5 ? i : -1)).filter((i) => i >= 0)
-      : b.shopEdges || [];
-  }
+  const shops = shopEdgesOf(b, s, frames);
+  let door = null;
   // The front door goes on the longest wall without shops (the street wall of most houses).
   const solid = s.ground.type === 'solid';
+  // Behind a garden wall, it is on the side the garden is on.
+  const garden = (s.hedge ? s.hedge.sides : []).map((side) => longest[side]).find((f) => f && f.L >= 6 && !shops.includes(frames.indexOf(f)));
   const doorFrame = solid && s.door !== false
-    ? frames.reduce((best, f, i) => (!shops.includes(i) && f.L > (best ? best.L : 0) ? f : best), null)
+    ? garden || frames.reduce((best, f, i) => (!shops.includes(i) && f.L > (best ? best.L : 0) ? f : best), null)
     : null;
   const plinth = M.solid(darken(s.wall, 0.78));
   const pipe = M.solid('#aeb0ad');
@@ -690,7 +691,7 @@ export function buildBuilding(B, M, b, spec) {
       for (let y = y0; y <= y1 + 0.01; y += (y1 - y0) / Math.max(1, Math.round((y1 - y0) / (s.floorH / 2)))) {
         fbox(B, M.rail, f, 0.15, f.L - 0.15, y - 0.04, y + 0.04, 0, 0.12);
       }
-      if (shop) shopfront(B, M, f, s, wallMat, rand);
+      if (shop) shopfront(B, M, b, f, i, s, wallMat, rand);
       return;
     }
     const ribbon = (s.ribbons || []).find((r) => inHeadings(f, r.headings));
@@ -703,7 +704,7 @@ export function buildBuilding(B, M, b, spec) {
           fbox(B, M.glass, f, 0.16, f.L - 0.16, y0, y0 + ribbon.h, 0, 0.06);
         }
       }
-      if (shop) shopfront(B, M, f, s, wallMat, rand);
+      if (shop) shopfront(B, M, b, f, i, s, wallMat, rand);
       return;
     }
     const els = facadeElements(s, f, longest, rand);
@@ -720,11 +721,17 @@ export function buildBuilding(B, M, b, spec) {
     }
     if (doorU !== null) {
       const at = [f.a[0] + f.t[0] * doorU + f.n[0] * 0.9, f.a[1] + f.t[1] * doorU + f.n[1] * 0.9];
-      entrance(B, M, f, s, doorU, gapBelow(B, b, at[0], at[1]));
+      door = { f, u: doorU, gap: gapBelow(B, b, at[0], at[1]) };
+      entrance(B, M, f, s, doorU, door.gap);
     }
-    if (shop) shopfront(B, M, f, s, wallMat, rand);
+    if (shop) shopfront(B, M, b, f, i, s, wallMat, rand);
   });
 
+  if (!door && garden && !solid) {
+    // A building on columns has its lobby under it; the garden wall still opens towards it.
+    const u = garden.L / 2;
+    door = { f: garden, u, gap: gapBelow(B, b, garden.a[0] + garden.t[0] * u + garden.n[0] * 0.9, garden.a[1] + garden.t[1] * u + garden.n[1] * 0.9) };
+  }
   roofItems(B, M, b, s, frames, longest, wallMat, rand);
-  if (s.hedge) hedge(B, M, b, s, longest, rand);
+  if (s.hedge) hedge(B, M, b, s, longest, rand, door);
 }

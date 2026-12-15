@@ -23,7 +23,11 @@ used as a texture or stored.
         advertising boards on block A, the eight-sided windows and roof planting
         on block B, a guard rail on the roof.
   - [x] The tower stands on slanting struts above the podium roof.
-  - [ ] Entrances (recessed doorways, the passage under the bridges).
+  - [x] Entrances: the numbered gates mapped in OpenStreetMap (2 to 7, 9 and
+        the tower's door) open as a row of glass doors under a canopy, each with
+        its name. Their real look was seen only at a distance.
+  - [ ] The ground-floor shops are generic bays; the tall dark glazing on King
+        George and the curved shop window under block B are not modelled.
   - [ ] The far west end of block A, the north bridge and the office tower have
         not been seen up close.
   - [ ] The tower's real zigzag balcony pattern.
@@ -37,8 +41,24 @@ used as a texture or stored.
 - [ ] **Roofs.** Solar water heaters and their panels, stair rooms, pergolas and
       antennas, placed by what the aerial photo shows instead of the generic roof
       items used today.
-- [ ] **Ground floors.** Shopfronts with awnings, columns and entrance yards.
-      This is most of what is seen from eye level.
+- [ ] **Ground floors.** This is most of what is seen from eye level.
+  - [x] Every shop facade is cut into separate shops, each with its own fascia,
+        glazing in a frame, door, and a sloping, striped or flat awning
+        (`src/shopfront.js`). Open-fronted shops have a counter and a shutter
+        box. A shop takes the colour of its sign.
+  - [x] Hand-written shop rows (`shopfronts` in a spec) for what was seen in
+        Street View: King George 48, 51, 51a, 53, 56, 60 and 62, and the two
+        junction corners.
+  - [x] Front doors: a door to the flats between the shops of a long front, a
+        house-number plate and intercom at every door, and a gateway with a
+        path where the door is behind a garden wall.
+  - [ ] All other shop rows are filled in by chance. Walk King George south of
+        no. 49 and north of no. 64, and the side streets.
+  - [ ] The real ground floor is often taller than the storeys above; here it
+        has the same height, so tall fascias are cut short.
+  - [ ] Shops that the city's data puts behind a garden hedge (Dizengoff 46)
+        need checking.
+  - [ ] Arcades, shops down a few steps, and cafe terraces with fixed pergolas.
 
 ## Street
 
@@ -99,5 +119,6 @@ used as a texture or stored.
    Center.~~ Done for the first 20 buildings and the Center's street faces.
 2. ~~Signs and street furniture, and names on the shop signs.~~ Done from the
    open layers and for what was seen at the junction.
-3. Ground floors: real shopfronts, awnings and entrances.
+3. ~~Ground floors: real shopfronts, awnings and entrances.~~ Done for the
+   shop rows seen at the junction; the rest are generated.
 4. The rest, as needed.

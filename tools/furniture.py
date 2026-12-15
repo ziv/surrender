@@ -108,7 +108,7 @@ def street_furniture(cfg, raw, project, roads, buildings, surface, city_dir, rad
     def xy(p):
         return {"x": round(p[0], 1), "y": round(p[1], 1)}
 
-    furniture, signs, shop_signs = [], [], []
+    furniture, signs, shop_signs, entrances = [], [], [], []
 
     # ---------- surveyed by hand ----------
     for item in cfg.get("furniture", []):
@@ -189,6 +189,10 @@ def street_furniture(cfg, raw, project, roads, buildings, surface, city_dir, rad
             if q and hit:
                 stands = max(2, min(8, int(tags.get("capacity", 8)) // 2))
                 furniture.append({"kind": "bikeRack", **xy(q), "a": bearing(hit[2]), "n": stands, "src": "osm"})
+        if tags.get("entrance") in ("main", "yes"):
+            # A mapped way into a building, e.g. the numbered gates of a shopping centre.
+            entrances.append({**xy(p), "name": tags.get("name", ""), "src": "osm"})
+            continue
         if tags.get("level") not in (None, "0"):
             continue
         name = tags.get("name") or tags.get("name:en")
@@ -306,4 +310,4 @@ def street_furniture(cfg, raw, project, roads, buildings, surface, city_dir, rad
         p = (end[0] - d[0] * (cross + 2.5) - d[1] * w, end[1] - d[1] * (cross + 2.5) + d[0] * w)
         add_sign(p, [{"type": "noEntry", "heading": bearing(d)}], "osm")
 
-    return {"furniture": furniture, "signs": signs, "shopSigns": shop_signs}
+    return {"furniture": furniture, "signs": signs, "shopSigns": shop_signs, "entrances": entrances}

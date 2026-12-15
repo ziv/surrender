@@ -22,6 +22,8 @@ Only things that belong to the city. There are no cars, people or anything else 
 - **Signs and street furniture:** street-name plates at the corners, no-entry and
   no-turn signs, bus-stop flags, benches, bins, bicycle stands, hydrants, recycling bins,
   a notice board, painted bays for shared scooters.
+- **Ground floors:** separate shops with their own fascia, glazing, door and awning; front
+  doors with garden gateways; the numbered gates of Dizengoff Center.
 - **Shop signs** with the shop's name in plain lettering and the sign's colours. Logos are
   not reproduced.
 - **Trees and street lights** at their registered positions, with crown sizes from the
@@ -104,7 +106,7 @@ The first command is only needed when the terrain inputs change.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `src/` | The viewer: `building.js` (facades), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `export.js` (glTF) |
+| `index.html`, `src/` | The viewer: `building.js` (facades), `shopfront.js` (shops and entrances at street level), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `export.js` (glTF) |
 | `tools/terrain.py` | Ground heights from the city's open data |
 | `tools/build_scene.py` | Raw data to `scene.json`; uses `surface.py` (kerb lines), `grade.py` (street grading, floor levels) and `furniture.py` (signs, street furniture, shop names) |
 | `tools/serve.py` | Local web server that never lets the browser cache |
@@ -126,7 +128,7 @@ lines and no terrain.
 | Building footprints, heights, floors, open ground floors | Tel Aviv-Yafo Municipality GIS, building survey |
 | Trees, tree canopies, street lights, bus shelters | Tel Aviv-Yafo Municipality GIS |
 | Hydrants, recycling bins, notice boards, scooter bays, bus stops, loading-zone signs | Tel Aviv-Yafo Municipality GIS |
-| Street names, one-way streets, turn restrictions, bicycle stands, shop names | [OpenStreetMap](https://www.openstreetmap.org/) |
+| Street names, one-way streets, turn restrictions, bicycle stands, shop names, the Center's gates | [OpenStreetMap](https://www.openstreetmap.org/) |
 | Benches, bins, direction signs, shop sign colours | Observed in Google Street View; the city publishes no layer for them |
 | Kerbs, crossings and lane markings at the junction | Measured by hand on the municipality's 2023 aerial photo |
 | Ground heights | Municipality topographic map for the shape, building base elevations for the values |
