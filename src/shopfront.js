@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { bladeSign } from './fittings.js';
 import { fbox, fgeom, rng, darken, pick, inHeadings } from './util.js';
 
 // Ground floors with shops. A shop facade is cut into units, one per shop, each with its
@@ -67,6 +68,8 @@ export function shopUnits(b, s, k, f) {
     unit.door = d.door || pick(['left', 'right', 'centre'], rand);
     unit.riser = d.riser ?? 0.35;
     unit.counter = d.counter;
+    // Some shops also have a sign sticking out over the pavement; hand-written rows say so themselves.
+    unit.blade = d.blade ?? (!rule.units && unit.kind !== 'entrance' && rng((b.id * 977 + k * 31 + units.length * 7 + 3) >>> 0)() < 0.22);
     units.push(unit);
   }
   return units;
@@ -188,6 +191,11 @@ export function drawShopfront(B, M, f, s, wallMat, units) {
     if (unit.kind === 'open') openFront(B, M, f, unit, a, b);
     else glazedFront(B, M, f, s, unit, a, b);
     if (unit.awning) awning(B, M, f, a - 0.15, b + 0.15, top + 0.02, unit.awning);
+    if (unit.blade) {
+      const c = new THREE.Color(unit.fascia);
+      const light = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b > 0.25;
+      bladeSign(B, M, f, u0 + 0.12, Math.max(top + 0.1, h - 0.65), unit.fascia, light ? '#2b2d30' : '#f2f0e8');
+    }
   }
 }
 

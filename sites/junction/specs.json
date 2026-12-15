@@ -1,5 +1,5 @@
 {
-  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres, and to facades of at least minL metres. Band types: plain (a colour or material), 'portholes' (eight-sided windows every so many metres), 'boards' (blank advertising panels), 'planting' (greenery on a roof edge). For ordinary buildings: 'balconies' places balcony stacks on the facades with the given headings, from/to being fractions of the facade's length counted left to right as seen from the street; round ('start', 'end' or 'both') rounds the front corners. 'curtain' glazes a whole face. 'shopHeadings' says which faces have shops when the map data is wrong; shops: false removes them. 'stain' (0 to 1) sets how streaked the plaster is and 'peel' (0, 0.5 or 1) how much of it is cracked and fallen off; buildings without a spec get a peel level by chance. 'hedge' is a garden wall with planting in front of the longest facade on the given sides. 'shopfronts' describes the shops on the facades with the given headings: 'units' lists them left to right as seen from the street, each with a width 'w' in metres (units without one share what is left), a 'kind' ('shop' glazed, 'open' counter front, 'entrance' door to the flats, 'wall'), 'fascia' and 'frame' colours, 'glassTop' (height where the glazing ends and the fascia begins), 'door' ('left', 'centre', 'right', 'none') and 'awning' (false, a colour, or {type: 'slope' or 'flat', color, stripe, depth, drop}). Keys given beside 'units' apply to every unit; anything left out is chosen by chance. A band of type 'shops' on a banded building is a row of shop bays ('bay' metres wide) that opens into an entrance wherever OpenStreetMap maps a gate.",
+  "_readme": "Hand-written looks, keyed by building id (city register id, or OpenStreetMap way id for the Dizengoff Center parts). City buildings take their height, floor count and pilotis flag from the survey; a spec here only overrides how they look. Headings are the compass direction a facade faces, in degrees clockwise from north. A band may be limited to facades whose midpoint is within, or outside, a circle [x, y, radius] in local metres, and to facades of at least minL metres. Band types: plain (a colour or material), 'portholes' (eight-sided windows every so many metres), 'boards' (blank advertising panels), 'planting' (greenery on a roof edge). For ordinary buildings: 'balconies' places balcony stacks on the facades with the given headings, from/to being fractions of the facade's length counted left to right as seen from the street; round ('start', 'end' or 'both') rounds the front corners. 'curtain' glazes a whole face. 'shopHeadings' says which faces have shops when the map data is wrong; shops: false removes them. 'stain' (0 to 1) sets how streaked the plaster is and 'peel' (0, 0.5 or 1) how much of it is cracked and fallen off; buildings without a spec get a peel level by chance. 'fittings' says what hangs on the walls: 'shutters' ('louvre' panels in the window, 'roller' with a box over it, or 'none'), 'grilles' ('bars' flat over the window, 'belly' bulging out, 'rail' across the lower part, or false) on the lowest 'grilleFloors' storeys in 'grilleColor', 'acStack' (a list of {headings, at, fill}: a column of air-conditioner units on those walls, 'at' a fraction along the wall, 'fill' how many storeys have one) and 'acBalcony' (chance of a unit on the front of a closed balcony); in 'auto', 'acP' and 'shutterP' are the chances of a unit under a window and of a closed shutter. A shop unit may have 'blade': true for a sign sticking out over the pavement. 'hedge' is a garden wall with planting in front of the longest facade on the given sides. 'shopfronts' describes the shops on the facades with the given headings: 'units' lists them left to right as seen from the street, each with a width 'w' in metres (units without one share what is left), a 'kind' ('shop' glazed, 'open' counter front, 'entrance' door to the flats, 'wall'), 'fascia' and 'frame' colours, 'glassTop' (height where the glazing ends and the fascia begins), 'door' ('left', 'centre', 'right', 'none') and 'awning' (false, a colour, or {type: 'slope' or 'flat', color, stripe, depth, drop}). Keys given beside 'units' apply to every unit; anything left out is chosen by chance. A band of type 'shops' on a banded building is a row of shop bays ('bay' metres wide) that opens into an entrance wherever OpenStreetMap maps a gate.",
   "35198843": {
     "label": "Dizengoff Center, building A (west corner)",
     "seen": "King George side and the Dizengoff side as far as the first bridge and a little beyond; the far west end is not seen",
@@ -680,7 +680,7 @@
   },
   "31617": {
     "label": "King George 53: white building with the bakery on the ground floor",
-    "seen": "the face on King George Street: white, black shop fascias with pale striped awnings, a railed balcony, a glazed room set back on the roof; three storeys, lower than the surveyed height, which takes in the roof room Ground floor (2019 image): two shops under black cladding, each with a black-and-white striped awning; the left one open to the street with a counter, the right one a glazed display.",
+    "seen": "the face on King George Street: white, black shop fascias with pale striped awnings, a railed balcony, a glazed room set back on the roof; three storeys, lower than the surveyed height, which takes in the roof room Ground floor (2019 image): two shops under black cladding, each with a black-and-white striped awning; the left one open to the street with a counter, the right one a glazed display.; the middle balcony is closed with louvred shutters; air-conditioner units hang one above the other on the side wall over the kiosk",
     "wall": "#e9e6de",
     "stain": 0.25,
     "sign": "#1b1c1e",
@@ -702,7 +702,12 @@
         "from": 0.08,
         "to": 0.6,
         "depth": 1.0,
-        "rail": true
+        "rail": true,
+        "style": [
+          "open",
+          "shutter",
+          "open"
+        ]
       }
     ],
     "roof": {
@@ -755,7 +760,19 @@
           }
         ]
       }
-    ]
+    ],
+    "fittings": {
+      "acStack": [
+        {
+          "headings": [
+            190,
+            220
+          ],
+          "at": 0.9,
+          "fill": 0.9
+        }
+      ]
+    }
   },
   "36117": {
     "label": "King George 51a: exchange kiosk in the gap between two buildings",
@@ -791,7 +808,7 @@
   },
   "31608": {
     "label": "King George 51: beige building with stacked balconies",
-    "seen": "the face on King George Street: beige, solid-fronted balconies one above the other, dark-framed bay windows, a grey shop sign Ground floor: a wide glazed shop under a tall grey fascia, and a narrow open-fronted one under a tan awning next to the kiosk.",
+    "seen": "the face on King George Street: beige, solid-fronted balconies one above the other, dark-framed bay windows, a grey shop sign Ground floor: a wide glazed shop under a tall grey fascia, and a narrow open-fronted one under a tan awning next to the kiosk.; iron guard rails across the lower part of the windows on every floor",
     "wall": "#c4b596",
     "stain": 0.4,
     "sign": "#5b5d60",
@@ -858,7 +875,12 @@
           }
         ]
       }
-    ]
+    ],
+    "fittings": {
+      "grilles": "rail",
+      "grilleFloors": 9,
+      "grilleColor": "#3b3a38"
+    }
   },
   "29661": {
     "label": "King George 49: grey building with long railed balconies",
@@ -897,7 +919,7 @@
   },
   "31149": {
     "label": "King George 56: pale building next to the round-cornered one",
-    "seen": "the face on King George Street: pale grey, a rounded glazed-in balcony stack at the north end, shallow railed balconies in the middle, a red shop sign, a frame on the roof",
+    "seen": "the face on King George Street: pale grey, a rounded glazed-in balcony stack at the north end, shallow railed balconies in the middle, a red shop sign, a frame on the roof; white louvred shutters on most windows, iron rails at the windows that open like doors",
     "wall": "#dedcd5",
     "stain": 0.3,
     "sign": "#a8282a",
@@ -906,7 +928,7 @@
       "w": 1.2,
       "h": 1.5,
       "spacing": 3.2,
-      "shutterP": 0.3,
+      "shutterP": 0.6,
       "acP": 0.25
     },
     "balconies": [
@@ -974,7 +996,11 @@
           }
         ]
       }
-    ]
+    ],
+    "fittings": {
+      "grilles": "rail",
+      "grilleFloors": 9
+    }
   },
   "31512": {
     "label": "King George 58: plain beige building of the 1930s",

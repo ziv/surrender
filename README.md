@@ -22,6 +22,8 @@ Only things that belong to the city. There are no cars, people or anything else 
 - **Signs and street furniture:** street-name plates at the corners, no-entry and
   no-turn signs, bus-stop flags, benches, bins, bicycle stands, hydrants, recycling bins,
   a notice board, painted bays for shared scooters.
+- **On the walls:** air-conditioner units on their brackets, louvred and roller shutters,
+  window grilles and guard rails, and signs that stick out over the pavement.
 - **Ground floors:** separate shops with their own fascia, glazing, door and awning; front
   doors with garden gateways; the numbered gates of Dizengoff Center.
 - **Shop signs** with the shop's name in plain lettering and the sign's colours. Logos are
@@ -119,7 +121,7 @@ The first command is only needed when the terrain inputs change.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `src/` | The viewer: `building.js` (facades), `shopfront.js` (shops and entrances at street level), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `materials.js` (surfaces, drawn in code), `sun.js` and `lighting.js` (sun position, sky, night mode), `export.js` (glTF) |
+| `index.html`, `src/` | The viewer: `building.js` (facades), `shopfront.js` (shops and entrances at street level), `fittings.js` (air conditioners, grilles, shutters), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `materials.js` (surfaces, drawn in code), `sun.js` and `lighting.js` (sun position, sky, night mode), `export.js` (glTF) |
 | `tools/terrain.py` | Ground heights from the city's open data |
 | `tools/build_scene.py` | Raw data to `scene.json`; uses `surface.py` (kerb lines), `grade.py` (street grading, floor levels) and `furniture.py` (signs, street furniture, shop names) |
 | `tools/serve.py` | Local web server that never lets the browser cache |

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { frameOf, fbox, fgeom, prism, flat, offsetPolygon, centroid, rng, darken, pick, inHeadings } from './util.js';
 import { shopUnits, drawShopfront, mallShops, doorFittings } from './shopfront.js';
+import { condenser, condenserStack, grille, rollerShutter } from './fittings.js';
 import { tree } from './props.js';
 
 const AUTO_COLORS = ['#e4e1d8', '#dcd8cc', '#d3cdbd', '#e9e6dd', '#cfc9b8', '#d9d2c2', '#c9c4b6', '#e0d6c0'];
@@ -131,11 +132,59 @@ function facadeElements(s, f, longest, rand) {
   return els || autoFacade(f, s, rand);
 }
 
+/**
+ * What hangs on a building's walls: the kind of shutters, grilles over the lower windows and
+ * columns of air-conditioner units. A hand spec says it under `fittings`; a building without
+ * one gets its own mix by chance, drawn apart from `rand` so that nothing else shifts.
+ */
+function fittingsOf(b, s, spec) {
+  const r = rng((b.id * 4099 + 23) >>> 0);
+  const d = [r(), r(), r(), r(), r()];
+  const solid = s.ground.type === 'solid';
+  const auto = spec
+    ? { shutters: 'louvre', grilles: false, grilleFloors: 1, grilleColor: '#3a3d40', acStack: 0 }
+    : {
+        shutters: d[0] < 0.45 ? 'roller' : d[0] < 0.9 ? 'louvre' : 'none',
+        // Bars guard the windows people can reach: common at street level, rarer one floor up.
+        grilles: d[1] < (solid ? 0.65 : 0.2) ? (d[2] < 0.6 ? 'bars' : 'belly') : false,
+        grilleFloors: d[3] < 0.25 ? 2 : 1,
+        grilleColor: d[4] < 0.5 ? '#3a3d40' : '#e6e4dc',
+        acStack: 0.35,
+      };
+  return { ...auto, ...(s.fittings || {}) };
+}
+
+/** A column of air-conditioner units in a gap between the windows of a facade, where the fittings ask for one. */
+function acColumn(B, M, b, f, k, s, els, firstFloor) {
+  const stack = s.fit.acStack;
+  if (!stack || f.L < 5) return;
+  const r = rng((b.id * 613 + k * 37 + 5) >>> 0);
+  const rule = Array.isArray(stack) ? stack.find((x) => inHeadings(f, x.headings)) : r() < stack ? {} : null;
+  if (!rule) return;
+  // Free stretches of wall between the windows and balconies.
+  const taken = els.map((el) => (el.type === 'balcony' ? [el.u0 - 0.2, el.u1 + 0.2] : [el.u - el.w / 2 - 0.25, el.u + el.w / 2 + 0.25])).sort((p, q) => p[0] - q[0]);
+  const gaps = [];
+  let from = 0.3;
+  for (const [u0, u1] of [...taken, [f.L - 0.3, f.L]]) {
+    if (u0 - from >= 1.3) gaps.push((from + u0) / 2);
+    from = Math.max(from, u1);
+  }
+  if (!gaps.length) return;
+  const want = rule.at !== undefined ? f.L * rule.at : gaps[Math.floor(r() * gaps.length)];
+  const u = gaps.reduce((best, g) => (Math.abs(g - want) < Math.abs(best - want) ? g : best));
+  const levels = [];
+  for (let i = Math.max(firstFloor, rule.from ?? 0); i < s.floors; i++) {
+    if (r() < (rule.fill ?? 0.7)) levels.push(s.ground.h + i * s.floorH + 0.45);
+  }
+  condenserStack(B, M, f, u - 0.1, levels);
+}
+
 function windowColumn(B, M, f, s, el, rand, firstFloor) {
   const base = s.ground.h;
   const a = s.auto || {};
+  const fit = s.fit;
   const frameMat = a.frame ? M.solid(a.frame) : M.frame;
-  const shutterMat = a.shutter ? M.solid(a.shutter) : M.shutter;
+  const shutterMat = a.shutter ? M.slats(a.shutter) : M.shutter;
   const shutterP = a.shutterP ?? 0.4;
   for (let i = firstFloor; i < s.floors; i++) {
     if (el.floors && !el.floors.includes(i)) continue;
@@ -155,12 +204,18 @@ function windowColumn(B, M, f, s, el, rand, firstFloor) {
       fbox(B, shutterMat, f, u0 - 0.06, u1 + 0.06, y0 - 0.06, y1 + 0.06, 0, 0.35);
     } else {
       const r = rand();
-      if (r < shutterP * 0.7) fbox(B, shutterMat, f, u0, el.u, y0, y1, 0, 0.09);
-      else if (r < shutterP) fbox(B, shutterMat, f, u0, u1, y0, y1, 0, 0.09);
+      if (fit.shutters === 'roller') {
+        // A box over the window; the curtain is down, part of the way down, or rolled up.
+        const drop = r < shutterP * 0.5 ? 1 : r < shutterP ? 0.55 : r < shutterP + 0.25 ? 0.2 : 0;
+        rollerShutter(B, M, f, frameMat, shutterMat, u0, u1, y0, y1, drop);
+      } else if (fit.shutters !== 'none') {
+        if (r < shutterP * 0.7) fbox(B, shutterMat, f, u0, el.u, y0, y1, 0, 0.09);
+        else if (r < shutterP) fbox(B, shutterMat, f, u0, u1, y0, y1, 0, 0.09);
+      }
+      const barred = el.grille ?? (fit.grilles && i < fit.grilleFloors ? fit.grilles : false);
+      if (barred) grille(B, M, f, barred, fit.grilleColor, u0, u1, y0, y1);
     }
-    if (el.ac && rand() < 0.8) {
-      fbox(B, M.ac, f, el.u - 0.4, el.u + 0.4, y0 - 0.8, y0 - 0.25, 0, 0.3);
-    }
+    if (el.ac && rand() < 0.8) condenser(B, M, f, el.u, y0 - 0.85, 0, i % 2 === 1);
   }
 }
 
@@ -283,6 +338,11 @@ function balcony(B, M, f, s, el, rand, firstFloor) {
         }
       }
       balconyEdge(B, M.frame, f, p, yTop - 0.06, yTop, back + 0.02, 0.09);
+      // Once a balcony is a room, its air conditioner hangs on the front.
+      const hung = rng(Math.floor(Math.abs(f.a[0] * 131 + f.a[1] * 71 + u0 * 13 + i * 7) * 10) >>> 0);
+      if (!el.rail && s.fit.shutters !== 'none' && p.s1 - p.s0 > 2 && hung() < (s.fit.acBalcony ?? 0.22)) {
+        condenser(B, M, f, hung() < 0.5 ? p.s0 + 0.6 : p.s1 - 0.6, y + 0.2, d, i % 2 === 1);
+      }
     } else {
       // Open balcony: door and window on the wall behind it.
       fbox(B, M.frame, f, u0 + 0.43, u1 - 0.43, y + 0.06, y + 2.32, 0, 0.03);
@@ -624,6 +684,7 @@ export function buildBuilding(B, M, b, spec) {
 
   const rand = rng(b.id);
   const s = { ...autoSpec(b, rand), ...(spec || {}) };
+  s.fit = fittingsOf(b, s, spec);
   const base = s.ground.h;
   const top = base + s.floors * s.floorH;
   // Hand-described buildings peel only where their spec says so; the others by chance.
@@ -726,6 +787,7 @@ export function buildBuilding(B, M, b, spec) {
       const behindDoor = doorU !== null && Math.abs(el.u - doorU) < 1.2 + el.w / 2;
       windowColumn(B, M, f, s, behindDoor ? { ...el, behindDoor } : el, rand, firstFloor);
     }
+    acColumn(B, M, b, f, i, s, els.filter((el) => el.type === 'balcony' || el.u !== undefined).concat(doorU !== null ? [{ u: doorU, w: 2.4 }] : []), firstFloor);
     if (doorU !== null) {
       const at = [f.a[0] + f.t[0] * doorU + f.n[0] * 0.9, f.a[1] + f.t[1] * doorU + f.n[1] * 0.9];
       door = { f, u: doorU, gap: gapBelow(B, b, at[0], at[1]) };

@@ -36,8 +36,26 @@ used as a texture or stored.
       Rounded corners, railed or solid fronts and glazed-in stacks can now be
       placed by hand (`balconies` in a spec); automatic buildings still get the
       generic kind.
-- [ ] **What hangs on the facade.** Air-conditioning units, window grilles,
+- [x] **What hangs on the facade.** Air-conditioning units, window grilles,
       shutter boxes and shop signs (shape and colour only, no text or logos).
+  - [x] Air-conditioner outdoor units on brackets with a fan grille: under
+        windows, on the front of closed balconies, and in columns with a duct
+        on the walls between the windows.
+  - [x] Shutters: slatted louvre panels, or roller shutters with a box over
+        the window and the curtain at different heights.
+  - [x] Window grilles: flat bars, bulging "belly" grilles, and guard rails
+        across the lower part of a window, on the storeys within reach.
+  - [x] Signs sticking out over the pavement on some shops (shape and colour).
+  - [x] Seen in Street View and written into the specs: King George 51 (window
+        rails), 53 (shuttered balcony, units on the side wall) and 56 (rails,
+        shutters).
+  - [ ] Everywhere else the mix is chosen by chance per building (`fittings`
+        in a spec overrides it). Walk the streets and note what each building
+        really has.
+  - [ ] Which shops have a projecting sign is by chance too.
+  - [ ] Not built: fabric awnings over balconies, laundry racks, satellite
+        dishes, the ducts of single units, and the overhead cables that run
+        from the wooden poles to the houses.
 - [ ] **Roofs.** Solar water heaters and their panels, stair rooms, pergolas and
       antennas, placed by what the aerial photo shows instead of the generic roof
       items used today.

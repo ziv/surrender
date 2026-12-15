@@ -275,11 +275,53 @@ function paverTexture(pattern) {
   return tex;
 }
 
+/** Slats of a shutter, lit from above: one slat per repeat. */
+function slatTexture() {
+  const c = document.createElement('canvas');
+  c.width = 8;
+  c.height = 32;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 32);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.7, '#dcdcdc');
+  g.addColorStop(0.86, '#8c8c8c');
+  g.addColorStop(1, '#b4b4b4');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 8, 32);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 20);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
+/** One upright bar of a grille with rails at the top, middle and bottom; the rest is see-through. */
+function barTexture() {
+  const c = document.createElement('canvas');
+  c.width = 32;
+  c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, 3, 256);
+  ctx.fillRect(29, 0, 3, 256);
+  for (const y of [0, 125, 250]) ctx.fillRect(0, y, 32, 6);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 export function createMaterials() {
   const textures = new Map();
   const walls = new Map();
   const solids = new Map();
   const pavings = new Map();
+  const slatted = new Map();
+  const grilles = new Map();
+  let slatMap = null;
+  let barMap = null;
 
   const std = (color, extra = {}) =>
     new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...extra });
@@ -297,6 +339,26 @@ export function createMaterials() {
         walls.set(key, std(color, { map: textures.get(kind), name }));
       }
       return walls.get(key);
+    },
+    /** Shutter slats in a colour. */
+    slats(color) {
+      if (!slatted.has(color)) {
+        slatMap ||= slatTexture();
+        slatted.set(color, std(color, { map: slatMap, name: `slats_${color.slice(1)}` }));
+      }
+      return slatted.get(color);
+    },
+    /** Iron bars in a colour, see-through between them. */
+    grille(color) {
+      if (!grilles.has(color)) {
+        barMap ||= barTexture();
+        const mat = std(color, {
+          map: barMap, transparent: true, depthWrite: false, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.3, name: `grille_${color.slice(1)}`,
+        });
+        mat.userData.noCast = true;
+        grilles.set(color, mat);
+      }
+      return grilles.get(color);
     },
     /** Pavement in one of the paving patterns (bond, herringbone, squares, slabs). */
     paversOf(pattern) {
@@ -339,10 +401,11 @@ export function createMaterials() {
     lamp: std('#e8e6dc', { roughness: 0.4, emissive: '#ffd9a6', emissiveIntensity: 0 }),
     screen: std('#14161c', { roughness: 0.35, metalness: 0.2, emissive: '#8fa6d8', emissiveIntensity: 0 }),
     frame: std('#e6e4dc'),
-    shutter: std('#dcd9cf'),
     rail: std('#3a3d40', { roughness: 0.6, metalness: 0.4 }),
     dark: std('#35332f'),
     ac: std('#d5d6d3', { roughness: 0.7 }),
+    acFan: std('#6e7376', { roughness: 0.8 }),
+    duct: std('#e4e3de', { roughness: 0.8 }),
     roof: std('#b9b6ad'),
     tank: std('#f2f2ee', { roughness: 0.5 }),
     metal: std('#8b9096', { roughness: 0.5, metalness: 0.6 }),
@@ -380,6 +443,7 @@ export function createMaterials() {
     pole: std('#6e6b66', { roughness: 0.7 }),
   };
   for (const key of ['asphalt', 'paving', 'path', 'cycle', 'marking', 'markingYellow', 'grass', 'asphaltFlat', 'asphaltFresh', 'asphaltFaded', 'soil']) m[key].userData.noCast = true;
+  m.shutter = m.slats('#dcd9cf');
   m.lamp.userData.glow = 3;
   m.screen.userData.glow = 0.14;
   m.signalRed.userData.glow = 1.6;
