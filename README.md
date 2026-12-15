@@ -28,6 +28,12 @@ Only things that belong to the city. There are no cars, people or anything else 
   not reproduced.
 - **Trees and street lights** at their registered positions, with crown sizes from the
   city's canopy survey.
+- **Surfaces:** pavements in four paving patterns (herringbone, staggered bond, small
+  squares, large slabs), asphalt with cracks, worn areas and repair patches along the
+  roads, and plaster that is streaked and, on some of the older buildings, peeling.
+- **Light:** the sun stands where it really is for the date and time chosen in the panel.
+  After dark the street lamps light the ground around them, some windows and most shop
+  windows are lit, and the shop signs glow.
 - **Terrain:** the ground is not flat. Streets climb along their length and stay level from
   kerb to kerb; every building stands level on its own floor height.
 
@@ -53,6 +59,8 @@ Address options:
 | --- | --- |
 | `?site=weizmann` | Load another site from `sites/` (default: `junction`) |
 | `?view=plan` | Start at a named view from the site's `site.json` |
+| `?time=21:30` | Start at this time of day (on the clock at the site) |
+| `?date=2026-06-21` | Start on this date; it sets how high the sun climbs and when it sets |
 | `?ui=0` | Hide the panel |
 
 ## Export
@@ -62,11 +70,16 @@ building, tree and light is its own named object, with its source and, for build
 floor level above sea level. Units are metres; +X is east, +Y is up, −Z is north, measured
 from the site origin.
 
+The file holds the model as it is by day, whatever time the viewer is set to. The parts
+that shine at night keep their own material names (`lamp`, `glassLit_1` … `glassLit_4`,
+`storefrontLit_1` …), so they can be lit again in another program.
+
 From the browser console:
 
 ```js
 await street3d.exportGLTF(true)   // ArrayBuffer of the .glb, without saving a file
 street3d.setView('plan')          // jump to a named view
+street3d.setTime('21:30')         // light for a time of day, and optionally a date: ('07:00', '2026-12-21')
 street3d.ground(30, -8)           // ground height at 30 m east, 8 m south of the origin
 ```
 
@@ -106,7 +119,7 @@ The first command is only needed when the terrain inputs change.
 
 | Path | What it is |
 | --- | --- |
-| `index.html`, `src/` | The viewer: `building.js` (facades), `shopfront.js` (shops and entrances at street level), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `export.js` (glTF) |
+| `index.html`, `src/` | The viewer: `building.js` (facades), `shopfront.js` (shops and entrances at street level), `ground.js` (streets), `props.js` (trees, lights, signals), `furniture.js` (street furniture, sign posts, shop signs), `signs.js` (sign faces), `terrain.js` (ground heights), `materials.js` (surfaces, drawn in code), `sun.js` and `lighting.js` (sun position, sky, night mode), `export.js` (glTF) |
 | `tools/terrain.py` | Ground heights from the city's open data |
 | `tools/build_scene.py` | Raw data to `scene.json`; uses `surface.py` (kerb lines), `grade.py` (street grading, floor levels) and `furniture.py` (signs, street furniture, shop names) |
 | `tools/serve.py` | Local web server that never lets the browser cache |

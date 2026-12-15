@@ -108,7 +108,7 @@ function glazedFront(B, M, f, s, unit, a, b) {
   const top = unit.glassTop;
   const r = unit.riser;
   const fm = M.solid(unit.frame);
-  fbox(B, M.storefront, f, a, b, r, top, 0, 0.05);
+  fbox(B, M.shopGlass(f.a[0] * 1.7 + f.a[1] * 3.9 + unit.u0 * 2.3), f, a, b, r, top, 0, 0.05);
   fbox(B, M.solid(darken(s.wall, 0.7)), f, a, b, 0, r, 0, 0.09);
   fbox(B, fm, f, a, b, top - 0.07, top, 0.05, 0.1);
   fbox(B, fm, f, a, b, r, r + 0.06, 0.05, 0.1);
@@ -196,7 +196,7 @@ function mallBay(B, M, f, a, c, y1, rand) {
   const sill = 0.42;
   const transom = Math.min(2.6, y1 - 0.9);
   fbox(B, M.stone, f, a, c, 0, sill, 0, 0.1);
-  fbox(B, M.storefront, f, a, c, sill, y1, 0, 0.06);
+  fbox(B, M.shopGlass(f.a[0] * 2.9 + f.a[1] * 1.3 + a * 3.7), f, a, c, sill, y1, 0, 0.06);
   fbox(B, M.rail, f, a, c, transom, transom + 0.07, 0.06, 0.11);
   const n = Math.max(1, Math.round(w / 1.7));
   for (let i = 0; i <= n; i++) {

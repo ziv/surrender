@@ -4,6 +4,7 @@
     "lat": 32.0748226579159,
     "lon": 34.77576852915206
   },
+  "timeZone": "Asia/Jerusalem",
   "radius": 175,
   "buildingSource": "city",
   "dropCity": [
@@ -380,7 +381,26 @@
         -5.5,
         6
       ]
-    ]
+    ],
+    "paving": {
+      "_note": "Paving pattern of the block around each point; other blocks take herringbone, bond and squares in turn. The slabs in front of the Center were seen in Street View.",
+      "blocks": [
+        {
+          "at": [
+            -80,
+            50
+          ],
+          "pattern": "slabs"
+        },
+        {
+          "at": [
+            -20,
+            80
+          ],
+          "pattern": "slabs"
+        }
+      ]
+    }
   },
   "crossings": [
     {

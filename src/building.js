@@ -20,6 +20,9 @@ function polygonArea(pts) {
 function autoSpec(b, rand) {
   const wall = pick(AUTO_COLORS, rand);
   const stain = 0.25 + rand() * 0.25;
+  // About a third of the older stock has plaster coming off; drawn apart from `rand` so nothing else shifts.
+  const worn = rng((b.id * 7919 + 11) >>> 0)();
+  const peel = worn < 0.1 ? 1 : worn < 0.36 ? 0.5 : 0;
   if (b.height) {
     // Surveyed height and pilotis flag from the city register.
     const pilotis = !!b.pilotis;
@@ -36,6 +39,7 @@ function autoSpec(b, rand) {
       parapet,
       wall,
       stain,
+      peel,
       roof: floors >= 3 ? { tanks: 2 + Math.floor(rand() * 3), tankSide: 'NESW'[Math.floor(rand() * 4)], penthouse: [3, 4, 2.2] } : {},
     };
   }
@@ -48,6 +52,7 @@ function autoSpec(b, rand) {
     parapet: small ? 0.3 : 0.6,
     wall,
     stain,
+    peel,
     roof: floors >= 3 ? { tanks: 2 + Math.floor(rand() * 3), tankSide: 'NESW'[Math.floor(rand() * 4)], penthouse: [3, 4, 2.2] } : {},
   };
 }
@@ -142,7 +147,7 @@ function windowColumn(B, M, f, s, el, rand, firstFloor) {
 
     if (i === 0 && el.behindDoor) continue;
     fbox(B, frameMat, f, u0 - 0.07, u1 + 0.07, y0 - 0.07, y1 + 0.07, 0, 0.04);
-    fbox(B, M.glass, f, u0, u1, y0, y1, 0, 0.06);
+    fbox(B, M.pane(f.a[0] * 3.1 + f.a[1] * 7.7 + el.u * 1.3 + i * 5.9), f, u0, u1, y0, y1, 0, 0.06);
     fbox(B, frameMat, f, u0 - 0.14, u1 + 0.14, y0 - 0.13, y0 - 0.07, 0, 0.13); // sill
 
     if (el.shutter === 'box') {
@@ -263,7 +268,7 @@ function balcony(B, M, f, s, el, rand, firstFloor) {
 
     if (style === 'glazed' || style === 'shutter') {
       // Balcony closed in with glass or shutters, the usual Tel Aviv conversion.
-      const panel = style === 'glazed' ? M.glass : M.shutter;
+      const panel = style === 'glazed' ? M.pane(f.a[0] * 2.3 + f.a[1] * 4.1 + u0 * 1.7 + y * 3.3) : M.shutter;
       const gy0 = el.rail ? y + 0.06 : y + 1.0;
       const back = el.rail ? 0.06 : 0; // how far the closure sits behind the balcony's edge
       const zf = d - back - 0.04;
@@ -281,7 +286,7 @@ function balcony(B, M, f, s, el, rand, firstFloor) {
     } else {
       // Open balcony: door and window on the wall behind it.
       fbox(B, M.frame, f, u0 + 0.43, u1 - 0.43, y + 0.06, y + 2.32, 0, 0.03);
-      fbox(B, M.glass, f, u0 + 0.5, u1 - 0.5, y + 0.1, y + 2.25, 0, 0.05);
+      fbox(B, M.pane(f.a[0] * 1.9 + f.a[1] * 6.1 + u0 * 2.9 + y * 4.7), f, u0 + 0.5, u1 - 0.5, y + 0.1, y + 2.25, 0, 0.05);
     }
 
     if (el.divider) {
@@ -621,7 +626,9 @@ export function buildBuilding(B, M, b, spec) {
   const s = { ...autoSpec(b, rand), ...(spec || {}) };
   const base = s.ground.h;
   const top = base + s.floors * s.floorH;
-  const wallMat = M.wall(s.wall, s.stain);
+  // Hand-described buildings peel only where their spec says so; the others by chance.
+  const peel = spec ? spec.peel ?? 0 : s.peel;
+  const wallMat = M.wall(s.wall, s.stain, peel);
   const frames = b.pts.map((p, i) => frameOf(p, b.pts[(i + 1) % b.pts.length]));
   const longest = {};
   for (const f of frames) {
@@ -631,7 +638,7 @@ export function buildBuilding(B, M, b, spec) {
   if (s.ground.type === 'pilotis') {
     // Open ground floor: a recessed, shaded core with columns along the perimeter.
     const inset = Math.min(s.ground.inset, Math.sqrt(polygonArea(b.pts)) * 0.12);
-    prism(B, M.wall(darken(s.wall, 0.62), s.stain), offsetPolygon(b.pts, -inset), -foundation(b), base);
+    prism(B, M.wall(darken(s.wall, 0.62), s.stain, peel), offsetPolygon(b.pts, -inset), -foundation(b), base);
     for (const f of frames) {
       if (f.L < 1.5) continue;
       const n = Math.max(2, Math.round(f.L / 4.2) + 1);
@@ -644,7 +651,7 @@ export function buildBuilding(B, M, b, spec) {
 
   prism(B, wallMat, b.pts, base, top);
   // Where the ground falls away, the wall carries on down as a darker foundation.
-  if (base === 0 && b.drop) prism(B, M.wall(darken(s.wall, 0.78), s.stain), b.pts, -foundation(b), 0);
+  if (base === 0 && b.drop) prism(B, M.wall(darken(s.wall, 0.78), s.stain, peel), b.pts, -foundation(b), 0);
   const coping = M.solid(darken(s.wall, 0.9));
   for (const f of frames) {
     fbox(B, wallMat, f, 0, f.L, top, top + s.parapet, -0.2, 0);

@@ -178,5 +178,12 @@ export function nameSign(text, fg, bg, height, maxWidth, minWidth = 1.4) {
     ctx.textBaseline = 'middle';
     fitText(ctx, text, w / 2, h / 2 + 4, w - 36, 84);
   });
+  // Shop signs are lit after dark: the face shines with its own picture.
+  if (!material.userData.glow) {
+    material.emissive.set('#ffffff');
+    material.emissiveMap = material.map;
+    material.emissiveIntensity = 0;
+    material.userData.glow = 0.6;
+  }
   return { material, width };
 }

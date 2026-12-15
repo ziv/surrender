@@ -82,6 +82,7 @@ export function treeOfKind(B, M, x, y, kind, rand, radius) {
 
 /** Street light. `heads` lamps on a steel pole, or a single arm on a utility pole. */
 export function lampPost(B, M, x, y, heads = 1, utility = false) {
+  (B.lamps ||= []).push({ x, y, heads }); // where the light falls at night; see lighting.js
   const h = utility ? 9.5 : 8.5;
   const pole = new THREE.CylinderGeometry(utility ? 0.13 : 0.08, utility ? 0.18 : 0.13, h, 8);
   pole.translate(x, h / 2, -y);
@@ -92,9 +93,12 @@ export function lampPost(B, M, x, y, heads = 1, utility = false) {
     mbox(B, M.pole, x, y, 2.2, 0.1, top - 0.1, top);
     mbox(B, M.pole, x - 1.0, y, 0.7, 0.35, top - 0.25, top - 0.08);
     mbox(B, M.pole, x + 1.0, y, 0.7, 0.35, top - 0.25, top - 0.08);
+    mbox(B, M.lamp, x - 1.0, y, 0.56, 0.26, top - 0.29, top - 0.25);
+    mbox(B, M.lamp, x + 1.0, y, 0.56, 0.26, top - 0.29, top - 0.25);
   } else {
     mbox(B, M.pole, x + 0.6, y, 1.2, 0.1, top - 0.1, top);
     mbox(B, M.pole, x + 1.1, y, 0.7, 0.35, top - 0.25, top - 0.08);
+    mbox(B, M.lamp, x + 1.1, y, 0.56, 0.26, top - 0.29, top - 0.25);
   }
 }
 

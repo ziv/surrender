@@ -6,6 +6,7 @@ import { buildBuilding } from './building.js';
 import { buildGround } from './ground.js';
 import { buildFurniture, assignFronts } from './furniture.js';
 import { makeTerrain } from './terrain.js';
+import { createLighting } from './lighting.js';
 import { exportGLTF, download } from './export.js';
 
 // A site is a folder under sites/ holding its data, building specs, camera views
@@ -15,7 +16,9 @@ const SITE = params.get('site') || 'junction';
 const SITE_DIR = `sites/${SITE}`;
 
 const EYE_HEIGHT = 2.5; // Street View camera height
-const SKY = '#c7d3df';
+// The light the model was studied in: an early spring afternoon, sun in the south-west.
+const DEFAULT_DAY = '2026-04-01';
+const DEFAULT_HOURS = 14.25;
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -26,25 +29,10 @@ renderer.toneMappingExposure = 1.05;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(SKY);
-scene.fog = new THREE.Fog(SKY, 220, 620);
 
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1200);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-
-// Soft, slightly hazy light: strong sky fill, gentle sun.
-scene.environment = skyEnvironment(renderer);
-scene.environmentIntensity = 0.55;
-scene.add(new THREE.HemisphereLight('#e4edf5', '#8d8878', 0.75));
-const sun = new THREE.DirectionalLight('#fff1dc', 1.7);
-sun.position.set(-70, 150, 80);
-sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
-sun.shadow.bias = -0.0004;
-sun.shadow.normalBias = 0.06;
-Object.assign(sun.shadow.camera, { left: -190, right: 190, top: 190, bottom: -190, near: 10, far: 500 });
-scene.add(sun);
 
 // The panel folds down to its title bar. On a phone it starts folded and folds again once a
 // view is picked, so that it never covers the model.
@@ -64,31 +52,6 @@ setPanelOpen(!smallScreen.matches);
 
 let views = {};
 let terrain = makeTerrain(null);
-
-/** Simple sky gradient used for reflections in the glass and for ambient light. */
-function skyEnvironment(renderer) {
-  const c = document.createElement('canvas');
-  // PMREM derives its cube size from the image width, so keep this a proper 2:1 panorama.
-  c.width = 512;
-  c.height = 256;
-  const ctx = c.getContext('2d');
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#9fb6cf');
-  g.addColorStop(0.45, '#dde6ee');
-  g.addColorStop(0.5, '#e9eef2');
-  g.addColorStop(0.53, '#8e8a7d');
-  g.addColorStop(1, '#6f6c62');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 512, 256);
-  const tex = new THREE.CanvasTexture(c);
-  tex.mapping = THREE.EquirectangularReflectionMapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const env = pmrem.fromEquirectangular(tex).texture;
-  tex.dispose();
-  pmrem.dispose();
-  return env;
-}
 
 function setView(key) {
   const v = views[key] || views.overview;
@@ -162,6 +125,34 @@ async function start() {
   buildFurniture(B, M, data, specs);
   B.build(scene);
 
+  // Light: the sun for a date and a time on the clock at the site, and the lamps after dark.
+  const lighting = createLighting({ renderer, scene, site, lamps: B.lamps || [], terrain });
+  const dayInput = document.getElementById('light-day');
+  const hourInput = document.getElementById('light-hour');
+  const clock = (h) => `${String(Math.floor(h) % 24).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+  const setTime = (hours, day = dayInput.value || DEFAULT_DAY) => {
+    const state = lighting.set(day, hours);
+    dayInput.value = day;
+    hourInput.value = hours;
+    document.getElementById('light-clock').textContent = clock(hours);
+    document.getElementById('light-note').textContent = lighting.describe();
+    return { azimuth: +state.azimuth.toFixed(1), elevation: +state.elevation.toFixed(1) };
+  };
+  const hoursOf = (text) => {
+    const [h, m = 0] = String(text).split(':').map(Number);
+    return Number.isFinite(h) ? h + m / 60 : DEFAULT_HOURS;
+  };
+  setTime(hoursOf(params.get('time') || DEFAULT_HOURS), /^\d{4}-\d{2}-\d{2}$/.test(params.get('date')) ? params.get('date') : DEFAULT_DAY);
+  hourInput.addEventListener('input', () => setTime(Number(hourInput.value)));
+  dayInput.addEventListener('change', () => dayInput.value && setTime(Number(hourInput.value), dayInput.value));
+  document.querySelectorAll('#light-presets button').forEach((button) => {
+    button.addEventListener('click', () => {
+      const { rise, noon, set } = lighting.state.times;
+      const hours = { morning: (rise ?? 6) + 1.5, noon, evening: (set ?? 18) - 0.6, night: 22 }[button.dataset.at];
+      setTime(Math.round(hours * 4) / 4);
+    });
+  });
+
   // Export: every building, tree and light is its own named object in the file.
   const status = document.getElementById('export-status');
   const run = async (binary) => {
@@ -183,6 +174,8 @@ async function start() {
   window.street3d = {
     exportGLTF: (binary = true) => exportGLTF(B, site, binary, terrain),
     setView,
+    /** Light for a time ('21:30' or hours) and, optionally, a date ('2026-06-21') at the site. */
+    setTime: (time, day) => setTime(typeof time === 'number' ? time : hoursOf(time), day),
     /** Height of the ground at a point, in local metres east and north of the origin. */
     ground: (x, y) => terrain.h(x, y),
     lookFrom(pos, target, fov = 50) {

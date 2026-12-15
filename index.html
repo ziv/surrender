@@ -30,11 +30,16 @@
   #views button { padding: 6px 9px; border: 1px solid #c9ced4; border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   #views button:hover { background: #eef2f6; }
   #views button.active { border-color: #2f6fb0; background: #e3eefa; }
-  #export { margin-top: 12px; padding-top: 10px; border-top: 1px solid #d8dce1; }
-  #export h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
-  #export .row { display: flex; gap: 4px; }
-  #export button { flex: 1; padding: 6px 4px; border: 1px solid #c9ced4; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
-  #export button:hover { background: #eef2f6; }
+  #export, #light { margin-top: 12px; padding-top: 10px; border-top: 1px solid #d8dce1; }
+  #export h2, #light h2 { margin: 0 0 6px; font-size: 12px; font-weight: 600; }
+  #export .row, #light .row { display: flex; gap: 4px; align-items: center; }
+  #light-day { flex: 1; min-width: 0; padding: 4px 6px; border: 1px solid #c9ced4; border-radius: 6px; background: #fff; color: inherit; font: inherit; }
+  #light-clock { flex: none; min-width: 44px; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #light-hour { display: block; width: 100%; margin: 8px 0; accent-color: #2f6fb0; }
+  #light-note { min-height: 16px; margin-top: 6px; color: #5b6168; font-size: 12px; }
+  #light { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #d8dce1; }
+  #export button, #light button { flex: 1; padding: 6px 4px; border: 1px solid #c9ced4; border-radius: 6px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  #export button:hover, #light button:hover { background: #eef2f6; }
   #export-status { min-height: 16px; margin-top: 6px; color: #5b6168; font-size: 12px; }
   #error { position: fixed; bottom: 12px; left: 12px; color: #a3261c; font-weight: 600; }
 </style>
@@ -58,6 +63,21 @@
   </div>
   <div id="panel-body">
     <p>Drag to orbit, scroll to zoom, right-drag to pan. The street-level views sit at the Street View positions used to study the buildings.</p>
+    <div id="light">
+      <h2>Light</h2>
+      <div class="row">
+        <input id="light-day" type="date" aria-label="Date">
+        <output id="light-clock" for="light-hour"></output>
+      </div>
+      <input id="light-hour" type="range" min="0" max="24" step="0.25" aria-label="Time of day">
+      <div id="light-presets" class="row">
+        <button data-at="morning">Morning</button>
+        <button data-at="noon">Noon</button>
+        <button data-at="evening">Evening</button>
+        <button data-at="night">Night</button>
+      </div>
+      <div id="light-note"></div>
+    </div>
     <div id="views"></div>
     <div id="export">
       <h2>Export</h2>

@@ -1,6 +1,7 @@
 {
   "title": "Weizmann × Bnei Dan, Tel Aviv (test site)",
   "origin": { "lat": 32.0960186, "lon": 34.7904517 },
+  "timeZone": "Asia/Jerusalem",
   "radius": 175,
   "buildingSource": "osm",
   "scenery": true,

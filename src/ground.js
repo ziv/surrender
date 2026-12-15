@@ -224,17 +224,64 @@ function raisedGround(B, M, scene, site) {
   if (B.terrain) B.add(M.asphaltFlat, B.terrain.mesh());
   else flat(B, M.asphaltFlat, rect, 0);
 
+  // Repairs: strips and rectangles of newer or older asphalt, lying along the roads.
+  // Where one reaches under a pavement, the pavement hides it.
+  B.group('ground/asphalt_patches');
+  B.drape();
+  const wear = rng(9173);
+  for (const road of scene.roads) {
+    const style = roadStyle(road);
+    if (!style || style.mat !== 'asphalt') continue;
+    let next = 6 + wear() * 20;
+    let run = 0;
+    for (let i = 0; i < road.pts.length - 1; i++) {
+      const a = road.pts[i];
+      const b = road.pts[i + 1];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+      for (; next < run + len; next += 14 + wear() * 30) {
+        const trench = wear() < 0.35; // a long narrow cut for a pipe or cable
+        const l = Math.min(trench ? 6 + wear() * 9 : 1.2 + wear() * 3.5, run + len - next);
+        const w = trench ? 0.5 + wear() * 0.4 : 0.9 + wear() * 1.6;
+        const side = (wear() - 0.5) * Math.max(0, style.width - w - 0.8);
+        const fresh = wear() < 0.55;
+        if (l < 1) continue;
+        const s = next - run;
+        const p = [a[0] + t[0] * s - t[1] * side, a[1] + t[1] * s + t[0] * side];
+        ribbon(B, fresh ? M.asphaltFresh : M.asphaltFaded, [p, [p[0] + t[0] * l, p[1] + t[1] * l]], w, 0.007);
+      }
+      run += len;
+    }
+  }
+
   // The top of the pavement only: its edge towards the road is the kerbstone's face.
   B.group('ground/pavements');
   B.drape({ tolerance: 0.015, shortest: 1.5 }); // large and 15 cm clear of the road, so it can be coarser
   const stones = { plain: [], red: [], white: [] };
+  // Paving pattern: what the site names for the block around a point, otherwise each block in turn.
+  const paving = surface.paving || {};
+  const within = (q, ring) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [xi, yi] = ring[i];
+      const [xj, yj] = ring[j];
+      if (yi > q[1] !== yj > q[1] && q[0] < ((xj - xi) * (q[1] - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+    return inside;
+  };
+  const patterns = paving.patterns || ['herringbone', 'bond', 'squares'];
+  const patternOf = (p, i) => {
+    const named = p.outer && (paving.blocks || []).find((r) => within(r.at, p.outer));
+    return named ? named.pattern : patterns[i % patterns.length];
+  };
+  let n = 0;
   for (const p of scene.pavements) {
     const shape = new THREE.Shape((p.outer || rect).map(v2));
     for (const h of p.holes) shape.holes.push(new THREE.Path(h.map(v2)));
     const g = new THREE.ShapeGeometry(shape);
     g.rotateX(-Math.PI / 2);
     g.translate(0, PAVE, 0);
-    B.add(M.pavers, g);
+    B.add(M.paversOf(patternOf(p, n++)), g);
     // Rings are counter-clockwise: a block has the road outside it (on the right), a hole has it inside.
     if (p.outer) kerb(stones, p.outer, rim, surface.paintedKerb);
     for (const h of p.holes) kerb(stones, [...h].reverse(), rim, surface.paintedKerb);

@@ -103,10 +103,33 @@ used as a texture or stored.
 
 ## Look
 
-- [ ] **Materials.** Interlocking paving in its different patterns, asphalt with
+- [x] **Materials.** Interlocking paving in its different patterns, asphalt with
       patches and wear, peeling plaster on old buildings.
-- [ ] **Lighting.** Times of day from the real position of the sun, and a night
+  - [x] Four paving patterns (herringbone, staggered bond, squares, slabs), one
+        per block of pavement.
+  - [x] Asphalt with cracks and worn areas, and repair patches and trench cuts
+        laid along the roads.
+  - [x] Peeling plaster as a `peel` level of the wall material.
+  - [ ] Which block has which paving is only known for the slabs in front of
+        the Center; the others take the patterns in turn. Look at each block in
+        Street View and name its pattern in `site.json` (`surface.paving`).
+  - [ ] Which buildings peel is chosen by chance. Mark the ones that really do
+        with `peel` in `specs.json`.
+  - [ ] The repair patches are placed by chance, not where they are.
+  - [ ] Other surfaces: tactile paving at the crossings, manhole covers and
+        drain gratings, tree pits.
+- [x] **Lighting.** Times of day from the real position of the sun, and a night
       mode with street lamps and lit windows.
+  - [x] Date and time control; sun direction, colour and sky follow the sun's
+        real position over the site.
+  - [x] Night: lamp light on the ground and the walls around every street
+        lamp, lit windows and shop windows, glowing shop signs.
+  - [ ] Lamp light does not cast shadows and passes through walls: a courtyard
+        behind a building near a lamp is lit too.
+  - [ ] Lit shop windows are a plain glow; they do not light the pavement in
+        front of them, and nothing is seen inside.
+  - [ ] Traffic signals show red only; no moon or stars in the sky.
+  - [ ] The exported glTF has no lights in it (daytime model only).
 
 ## Extent
 
@@ -121,4 +144,6 @@ used as a texture or stored.
    open layers and for what was seen at the junction.
 3. ~~Ground floors: real shopfronts, awnings and entrances.~~ Done for the
    shop rows seen at the junction; the rest are generated.
-4. The rest, as needed.
+4. ~~The look: materials and lighting.~~ Done; what is approximate is listed
+   under Look.
+5. The rest, as needed.
